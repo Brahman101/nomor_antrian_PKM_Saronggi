@@ -29,9 +29,14 @@ class DatabaseSeeder extends Seeder
         Poli::create(['kode' => 'U', 'nama' => 'Poli Umum', 'aktif' => true]);
         Poli::create(['kode' => 'G', 'nama' => 'Poli Gigi', 'aktif' => true]);
 
+        User::factory()->admin()->create([
+            'name' => 'Admin Puskesmas',
+            'email' => 'admin@example.com',
+        ]);
+
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Petugas Loket',
+            'email' => 'petugas@example.com',
         ]);
     }
 }
