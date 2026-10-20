@@ -53,6 +53,50 @@ class AntreanService
         return $antrean->refresh();
     }
 
+    public function panggil(Antrean $antrean): Antrean
+    {
+        $antrean->update([
+            'status' => StatusAntrean::Dipanggil,
+            'jumlah_panggil' => $antrean->jumlah_panggil + 1,
+            'waktu_dipanggil' => now(),
+        ]);
+
+        return $antrean->refresh();
+    }
+
+    public function panggilUlang(Antrean $antrean): Antrean
+    {
+        $batas = (int) Pengaturan::nilai('batas_panggil_ulang', (string) config('antrean.batas_panggil_ulang'));
+        $jumlah = $antrean->jumlah_panggil + 1;
+
+        $antrean->update([
+            'status' => $jumlah > $batas ? StatusAntrean::Dilewati : StatusAntrean::Dipanggil,
+            'jumlah_panggil' => $jumlah,
+            'waktu_dipanggil' => now(),
+        ]);
+
+        return $antrean->refresh();
+    }
+
+    public function selesaikan(Antrean $antrean): Antrean
+    {
+        $antrean->update([
+            'status' => StatusAntrean::Selesai,
+            'waktu_selesai' => now(),
+        ]);
+
+        return $antrean->refresh();
+    }
+
+    public function lewati(Antrean $antrean): Antrean
+    {
+        $antrean->update([
+            'status' => StatusAntrean::Dilewati,
+        ]);
+
+        return $antrean->refresh();
+    }
+
     private function antreanMenungguPalingAwal(Poli $poli, JenisAntrean $jenis): ?Antrean
     {
         return Antrean::query()
