@@ -33,6 +33,9 @@ new class extends Component
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
+                        {{ __('Loket') }}
+                    </x-nav-link>
                     @if (auth()->user()->adalahAdmin())
                         <x-nav-link :href="route('kelola-poli')" :active="request()->routeIs('kelola-poli')" wire:navigate>
                             {{ __('Kelola Poli') }}
@@ -88,6 +91,9 @@ new class extends Component
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
+                {{ __('Loket') }}
             </x-responsive-nav-link>
             @if (auth()->user()->adalahAdmin())
                 <x-responsive-nav-link :href="route('kelola-poli')" :active="request()->routeIs('kelola-poli')" wire:navigate>

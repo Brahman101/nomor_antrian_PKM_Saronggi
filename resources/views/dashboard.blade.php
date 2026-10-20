@@ -23,6 +23,14 @@
                     </div>
                 </div>
             @endif
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <a href="{{ route('loket') }}" wire:navigate class="text-indigo-600 hover:underline font-medium">
+                        Loket Pendaftaran
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </x-app-layout>

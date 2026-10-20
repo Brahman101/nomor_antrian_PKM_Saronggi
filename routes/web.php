@@ -17,4 +17,8 @@ Volt::route('kelola-poli', 'kelola-poli')
     ->middleware(['auth', 'verified', 'peran:admin'])
     ->name('kelola-poli');
 
+Volt::route('loket', 'loket')
+    ->middleware(['auth', 'verified'])
+    ->name('loket');
+
 require __DIR__.'/auth.php';

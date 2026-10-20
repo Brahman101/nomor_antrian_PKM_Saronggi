@@ -1,0 +1,225 @@
+<?php
+
+use App\Enums\JenisAntrean;
+use App\Enums\StatusAntrean;
+use App\Models\Antrean;
+use App\Models\Poli;
+use App\Services\AntreanService;
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
+
+new #[Layout('layouts.app')] class extends Component
+{
+    public ?int $poli_id = null;
+
+    public string $jenis = 'mjkn';
+
+    public ?int $nomorTerakhirId = null;
+
+    public function mount(): void
+    {
+        $this->poli_id = $this->poliAktif()->first()?->id;
+    }
+
+    public function with(): array
+    {
+        return [
+            'daftarPoli' => $this->poliAktif()->get(),
+            'riwayat' => Antrean::query()
+                ->with('poli')
+                ->whereDate('tanggal', now()->toDateString())
+                ->orderByDesc('id')
+                ->limit(10)
+                ->get(),
+            'dilewati' => Antrean::query()
+                ->with('poli')
+                ->whereDate('tanggal', now()->toDateString())
+                ->where('status', StatusAntrean::Dilewati)
+                ->orderBy('waktu_antri')
+                ->get(),
+            'nomorTerakhir' => $this->nomorTerakhirId
+                ? Antrean::with('poli')->find($this->nomorTerakhirId)
+                : null,
+        ];
+    }
+
+    public function terbitkan(AntreanService $service): void
+    {
+        $data = $this->validate([
+            'poli_id' => ['required', 'exists:poli,id'],
+            'jenis' => ['required', 'in:mjkn,non_mjkn'],
+        ]);
+
+        $poli = Poli::findOrFail($data['poli_id']);
+
+        $antrean = $service->terbitkanNomor($poli, JenisAntrean::from($data['jenis']));
+
+        $this->nomorTerakhirId = $antrean->id;
+    }
+
+    public function kembalikan(int $id, AntreanService $service): void
+    {
+        $antrean = Antrean::findOrFail($id);
+
+        if ($antrean->status === StatusAntrean::Dilewati) {
+            $service->kembalikanKeAntrean($antrean);
+            session()->flash('sukses', "Nomor {$antrean->kode} dikembalikan ke antrean.");
+        }
+    }
+
+    private function poliAktif()
+    {
+        return Poli::query()->where('aktif', true)->orderBy('kode');
+    }
+}; ?>
+
+<div class="py-8">
+    <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        @if (session('sukses'))
+            <div class="bg-green-100 text-green-800 p-4 rounded-lg">{{ session('sukses') }}</div>
+        @endif
+
+        <div class="grid gap-6 md:grid-cols-2">
+            {{-- Kolom terbitkan nomor --}}
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 space-y-5">
+                    <h3 class="text-lg font-semibold text-gray-900">Terbitkan Nomor</h3>
+
+                    @if ($daftarPoli->isEmpty())
+                        <p class="text-gray-600">
+                            Belum ada poli aktif. Minta admin menambahkan poli terlebih dahulu.
+                        </p>
+                    @else
+                        <form wire:submit="terbitkan" class="space-y-5">
+                            <div>
+                                <x-input-label for="poli_id" value="Poli" />
+                                <select id="poli_id" wire:model="poli_id"
+                                    class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                                    @foreach ($daftarPoli as $poli)
+                                        <option value="{{ $poli->id }}">{{ $poli->nama }} ({{ $poli->kode }})</option>
+                                    @endforeach
+                                </select>
+                                <x-input-error :messages="$errors->get('poli_id')" class="mt-2" />
+                            </div>
+
+                            <div>
+                                <x-input-label value="Jenis Pasien" />
+                                <div class="mt-2 grid grid-cols-2 gap-3">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" wire:model="jenis" value="mjkn" class="peer sr-only">
+                                        <div class="rounded-lg border-2 p-4 text-center font-semibold
+                                            border-gray-200 text-gray-600
+                                            peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700">
+                                            MJKN
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" wire:model="jenis" value="non_mjkn" class="peer sr-only">
+                                        <div class="rounded-lg border-2 p-4 text-center font-semibold
+                                            border-gray-200 text-gray-600
+                                            peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700">
+                                            Non-MJKN
+                                        </div>
+                                    </label>
+                                </div>
+                                <x-input-error :messages="$errors->get('jenis')" class="mt-2" />
+                            </div>
+
+                            <x-primary-button type="submit" class="w-full justify-center py-4 text-lg">
+                                Terbitkan Nomor
+                            </x-primary-button>
+                        </form>
+                    @endif
+
+                    @if ($nomorTerakhir)
+                        <div class="rounded-lg bg-gray-900 text-white p-6 text-center">
+                            <div class="text-sm uppercase tracking-widest text-gray-400">Nomor Anda</div>
+                            <div class="text-6xl font-black my-2">{{ $nomorTerakhir->kode }}</div>
+                            <div class="text-gray-300">
+                                {{ $nomorTerakhir->poli->nama }}
+                                &middot; {{ $nomorTerakhir->jenis === JenisAntrean::MJKN ? 'MJKN' : 'Non-MJKN' }}
+                            </div>
+                            <div class="text-xs text-gray-500 mt-2">
+                                Diambil {{ $nomorTerakhir->waktu_diambil?->format('H:i') }}
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            {{-- Kolom nomor dilewati --}}
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Nomor Dilewati Hari Ini</h3>
+
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 text-gray-500">
+                                <th class="py-2 pr-4">Nomor</th>
+                                <th class="py-2 pr-4">Poli</th>
+                                <th class="py-2 pr-4">Jenis</th>
+                                <th class="py-2">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($dilewati as $antrean)
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 pr-4 font-medium text-gray-900">{{ $antrean->kode }}</td>
+                                    <td class="py-2 pr-4 text-gray-700">{{ $antrean->poli->nama }}</td>
+                                    <td class="py-2 pr-4 text-gray-700">
+                                        {{ $antrean->jenis === JenisAntrean::MJKN ? 'MJKN' : 'Non-MJKN' }}
+                                    </td>
+                                    <td class="py-2">
+                                        <button wire:click="kembalikan({{ $antrean->id }})"
+                                            class="text-indigo-600 hover:underline">Kembalikan</button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="py-4 text-center text-gray-500">
+                                        Tidak ada nomor dilewati.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {{-- Riwayat singkat --}}
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Terbit Hari Ini (10 terakhir)</h3>
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-200 text-gray-500">
+                            <th class="py-2 pr-4">Nomor</th>
+                            <th class="py-2 pr-4">Poli</th>
+                            <th class="py-2 pr-4">Jenis</th>
+                            <th class="py-2 pr-4">Status</th>
+                            <th class="py-2">Diambil</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($riwayat as $antrean)
+                            <tr class="border-b border-gray-100">
+                                <td class="py-2 pr-4 font-medium text-gray-900">{{ $antrean->kode }}</td>
+                                <td class="py-2 pr-4 text-gray-700">{{ $antrean->poli->nama }}</td>
+                                <td class="py-2 pr-4 text-gray-700">
+                                    {{ $antrean->jenis === JenisAntrean::MJKN ? 'MJKN' : 'Non-MJKN' }}
+                                </td>
+                                <td class="py-2 pr-4 text-gray-700">{{ $antrean->status->value }}</td>
+                                <td class="py-2 text-gray-700">{{ $antrean->waktu_diambil?->format('H:i') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-4 text-center text-gray-500">Belum ada nomor terbit hari ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

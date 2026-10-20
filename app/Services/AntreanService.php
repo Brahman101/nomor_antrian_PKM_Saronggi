@@ -43,6 +43,16 @@ class AntreanService
             ?? $this->antreanMenungguPalingAwal($poli, JenisAntrean::NonMjkn);
     }
 
+    public function kembalikanKeAntrean(Antrean $antrean): Antrean
+    {
+        $antrean->update([
+            'status' => StatusAntrean::Menunggu,
+            'waktu_antri' => now(),
+        ]);
+
+        return $antrean->refresh();
+    }
+
     private function antreanMenungguPalingAwal(Poli $poli, JenisAntrean $jenis): ?Antrean
     {
         return Antrean::query()
