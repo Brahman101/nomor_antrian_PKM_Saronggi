@@ -131,6 +131,7 @@ class AntreanService
             ->where('poli_id', $poli->id)
             ->where('jenis', $jenis)
             ->where('status', StatusAntrean::Menunggu)
+            ->whereDate('tanggal', now()->toDateString())
             ->orderBy('waktu_antri')
             ->orderBy('id')
             ->first();
