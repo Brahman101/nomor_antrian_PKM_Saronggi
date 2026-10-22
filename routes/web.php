@@ -21,4 +21,7 @@ Volt::route('loket', 'loket')
     ->middleware(['auth', 'verified'])
     ->name('loket');
 
+Volt::route('display', 'display')
+    ->name('display');
+
 require __DIR__.'/auth.php';

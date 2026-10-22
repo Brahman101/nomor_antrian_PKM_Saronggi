@@ -43,6 +43,34 @@ class AntreanService
             ?? $this->antreanMenungguPalingAwal($poli, JenisAntrean::NonMjkn);
     }
 
+    public function sedangDipanggil(): ?Antrean
+    {
+        return Antrean::query()
+            ->with('poli')
+            ->whereDate('tanggal', now()->toDateString())
+            ->where('status', StatusAntrean::Dipanggil)
+            ->orderByDesc('waktu_dipanggil')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    /**
+     * Nomor berikutnya untuk tiap poli aktif, sesuai BR-1.
+     *
+     * @return \Illuminate\Support\Collection<int, array{poli: Poli, antrean: ?Antrean}>
+     */
+    public function berikutnyaPerPoli(): \Illuminate\Support\Collection
+    {
+        return Poli::query()
+            ->where('aktif', true)
+            ->orderBy('kode')
+            ->get()
+            ->map(fn (Poli $poli) => [
+                'poli' => $poli,
+                'antrean' => $this->nomorBerikutnya($poli),
+            ]);
+    }
+
     public function kembalikanKeAntrean(Antrean $antrean): Antrean
     {
         $antrean->update([

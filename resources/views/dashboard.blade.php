@@ -31,6 +31,14 @@
                     </a>
                 </div>
             </div>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <a href="{{ route('display') }}" target="_blank" class="text-indigo-600 hover:underline font-medium">
+                        Layar Display Ruang Tunggu
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </x-app-layout>
