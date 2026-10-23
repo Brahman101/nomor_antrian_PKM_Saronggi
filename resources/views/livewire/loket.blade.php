@@ -23,13 +23,16 @@ new #[Layout('layouts.app')] class extends Component
 
     public function with(): array
     {
+        $service = app(AntreanService::class);
+        $riwayat = Antrean::query()
+            ->with('poli')
+            ->whereDate('tanggal', now()->toDateString())
+            ->orderByDesc('id')
+            ->get();
+
         return [
             'daftarPoli' => $this->poliAktif()->get(),
-            'riwayat' => Antrean::query()
-                ->with('poli')
-                ->whereDate('tanggal', now()->toDateString())
-                ->orderByDesc('id')
-                ->get(),
+            'riwayat' => $riwayat,
             'dilewati' => Antrean::query()
                 ->with('poli')
                 ->whereDate('tanggal', now()->toDateString())
@@ -39,6 +42,11 @@ new #[Layout('layouts.app')] class extends Component
             'nomorTerakhir' => $this->nomorTerakhirId
                 ? Antrean::with('poli')->find($this->nomorTerakhirId)
                 : null,
+            'berikutnya' => $service->berikutnyaPerPoli()
+                ->keyBy(fn (array $item) => $item['poli']->id),
+            'peringatan' => $riwayat
+                ->filter(fn (Antrean $antrean) => $antrean->status === StatusAntrean::Menunggu)
+                ->mapWithKeys(fn (Antrean $antrean) => [$antrean->id => $service->melanggarPrioritas($antrean)]),
         ];
     }
 
@@ -59,6 +67,21 @@ new #[Layout('layouts.app')] class extends Component
     public function panggil(int $id, AntreanService $service): void
     {
         $service->panggil(Antrean::findOrFail($id));
+    }
+
+    public function panggilBerikutnya(int $poliId, AntreanService $service): void
+    {
+        $poli = $this->poliAktif()->findOrFail($poliId);
+        $antrean = $service->nomorBerikutnya($poli);
+
+        if (! $antrean) {
+            session()->flash('galat', "Tidak ada antrean menunggu di {$poli->nama}.");
+
+            return;
+        }
+
+        $service->panggil($antrean);
+        session()->flash('sukses', "Memanggil {$antrean->kode} — {$poli->nama}.");
     }
 
     public function panggilUlang(int $id, AntreanService $service): void
@@ -96,6 +119,10 @@ new #[Layout('layouts.app')] class extends Component
     <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
         @if (session('sukses'))
             <div class="bg-green-100 text-green-800 p-4 rounded-lg">{{ session('sukses') }}</div>
+        @endif
+
+        @if (session('galat'))
+            <div class="bg-red-100 text-red-800 p-4 rounded-lg">{{ session('galat') }}</div>
         @endif
 
         <div class="grid gap-6 md:grid-cols-2">
@@ -208,6 +235,45 @@ new #[Layout('layouts.app')] class extends Component
             </div>
         </div>
 
+        {{-- Panggil berikutnya per poli --}}
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Panggil Berikutnya per Poli</h3>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($daftarPoli as $poli)
+                        @php($antrean = $berikutnya[$poli->id]['antrean'] ?? null)
+                        <div class="rounded-lg border border-gray-200 p-4 flex flex-col gap-3">
+                            <div class="text-sm font-semibold uppercase tracking-wide text-gray-500">
+                                {{ $poli->nama }}
+                            </div>
+
+                            @if ($antrean)
+                                <div class="flex items-baseline gap-2">
+                                    <span class="text-3xl font-black text-gray-900">{{ $antrean->kode }}</span>
+                                    <span @class([
+                                        'px-2 py-1 rounded text-xs font-semibold',
+                                        'bg-green-100 text-green-800' => $antrean->jenis === JenisAntrean::MJKN,
+                                        'bg-gray-200 text-gray-700' => $antrean->jenis !== JenisAntrean::MJKN,
+                                    ])>{{ $antrean->jenis === JenisAntrean::MJKN ? 'MJKN' : 'Non-MJKN' }}</span>
+                                </div>
+                                <button wire:click="panggilBerikutnya({{ $poli->id }})"
+                                    class="w-full rounded-md bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                    Panggil
+                                </button>
+                            @else
+                                <div class="text-3xl font-black text-gray-300">&mdash;</div>
+                                <div class="text-sm text-gray-500">Tidak ada antrean menunggu.</div>
+                                <button disabled
+                                    class="w-full rounded-md bg-gray-200 px-4 py-3 text-gray-400 font-semibold cursor-not-allowed">
+                                    Panggil
+                                </button>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
         {{-- Antrean hari ini --}}
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
@@ -248,6 +314,9 @@ new #[Layout('layouts.app')] class extends Component
                                         <div class="flex flex-wrap gap-2">
                                             @if ($antrean->status === StatusAntrean::Menunggu)
                                                 <button wire:click="panggil({{ $antrean->id }})"
+                                                    @if ($peringatan[$antrean->id] ?? false)
+                                                        wire:confirm="Nomor berikutnya untuk {{ $antrean->poli->nama }} adalah {{ $berikutnya[$antrean->poli_id]['antrean']?->kode }}. Tetap panggil {{ $antrean->kode }} lebih dulu?"
+                                                    @endif
                                                     class="text-blue-600 hover:underline">Panggil</button>
                                             @endif
                                             @if (in_array($antrean->status, [StatusAntrean::Menunggu, StatusAntrean::Dipanggil], true))

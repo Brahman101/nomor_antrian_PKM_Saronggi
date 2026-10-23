@@ -43,6 +43,15 @@ class AntreanService
             ?? $this->antreanMenungguPalingAwal($poli, JenisAntrean::NonMjkn);
     }
 
+    public function melanggarPrioritas(Antrean $antrean): bool
+    {
+        if ($antrean->status !== StatusAntrean::Menunggu) {
+            return false;
+        }
+
+        return $this->nomorBerikutnya($antrean->poli)?->id !== $antrean->id;
+    }
+
     public function sedangDipanggil(): ?Antrean
     {
         return Antrean::query()
