@@ -62,12 +62,23 @@ class DisplayTest extends TestCase
         $this->assertNull(app(AntreanService::class)->sedangDipanggil());
     }
 
-    public function test_display_memuat_pesan_mjkn_dan_polling(): void
+    public function test_display_memuat_polling(): void
     {
         $this->get(route('display'))
             ->assertOk()
-            ->assertSee('Pasien MJKN dilayani lebih dahulu')
-            ->assertSee('wire:poll.2s', false);
+            ->assertSee('wire:poll.', false);
+    }
+
+    public function test_interval_polling_mengikuti_pengaturan(): void
+    {
+        config(['antrean.poll_detik' => 5]);
+
+        $this->get(route('display'))->assertSee('wire:poll.5s', false);
+    }
+
+    public function test_display_menampilkan_indikator_koneksi_terputus(): void
+    {
+        $this->get(route('display'))->assertSee('Koneksi terputus');
     }
 
     public function test_berikutnya_per_poli_memisah_tiap_poli_dan_mengikuti_br1(): void

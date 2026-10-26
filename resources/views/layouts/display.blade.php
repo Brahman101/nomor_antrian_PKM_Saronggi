@@ -14,5 +14,29 @@
     </head>
     <body class="font-sans antialiased bg-gray-950 text-white overflow-hidden">
         {{ $slot }}
+
+        <div id="status-koneksi"
+            class="fixed inset-x-0 top-0 z-50 hidden bg-red-600 px-4 py-3 text-center text-xl font-semibold text-white">
+            Koneksi terputus — menampilkan data terakhir
+        </div>
+
+        <script>
+            (function () {
+                var status = document.getElementById('status-koneksi');
+                var perbarui = function () {
+                    status.classList.toggle('hidden', navigator.onLine);
+                };
+
+                window.addEventListener('online', perbarui);
+                window.addEventListener('offline', perbarui);
+                perbarui();
+
+                setInterval(function () {
+                    if (navigator.onLine) {
+                        window.location.reload();
+                    }
+                }, 900000);
+            })();
+        </script>
     </body>
 </html>

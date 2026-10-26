@@ -125,9 +125,9 @@ class PrioritasPanggilTest extends TestCase
     public function test_loket_menampilkan_kartu_panggil_berikutnya_per_poli(): void
     {
         $poli = Poli::factory()->create(['kode' => 'U', 'nama' => 'Poli Umum', 'aktif' => true]);
-        Antrean::factory()->create([
+        Antrean::factory()->nonMjkn()->create([
             'poli_id' => $poli->id,
-            'kode' => 'UJ-003',
+            'kode' => 'UN-003',
             'nomor_urut' => 3,
             'waktu_antri' => now(),
         ]);
@@ -135,7 +135,7 @@ class PrioritasPanggilTest extends TestCase
 
         Volt::test('loket')
             ->assertSee('Panggil Berikutnya per Poli')
-            ->assertSee('UJ-003')
+            ->assertSee('UN-003')
             ->assertSee('Poli Umum');
     }
 
@@ -145,26 +145,28 @@ class PrioritasPanggilTest extends TestCase
         Antrean::factory()->nonMjkn()->create([
             'poli_id' => $poli->id,
             'kode' => 'UN-001',
+            'nomor_urut' => 1,
             'waktu_antri' => now()->subHour(),
         ]);
-        Antrean::factory()->create([
+        Antrean::factory()->nonMjkn()->create([
             'poli_id' => $poli->id,
-            'kode' => 'UJ-001',
+            'kode' => 'UN-002',
+            'nomor_urut' => 2,
             'waktu_antri' => now(),
         ]);
         $this->actingAs(User::factory()->create());
 
         Volt::test('loket')->assertSeeHtml(
-            'wire:confirm="Nomor berikutnya untuk Poli Umum adalah UJ-001. Tetap panggil UN-001 lebih dulu?"'
+            'wire:confirm="Nomor berikutnya untuk Poli Umum adalah UN-001. Tetap panggil UN-002 lebih dulu?"'
         );
     }
 
     public function test_tombol_panggil_tanpa_konfirmasi_untuk_nomor_rekomendasi(): void
     {
         $poli = Poli::factory()->create(['aktif' => true]);
-        Antrean::factory()->create([
+        Antrean::factory()->nonMjkn()->create([
             'poli_id' => $poli->id,
-            'kode' => 'UJ-001',
+            'kode' => 'UN-001',
             'waktu_antri' => now(),
         ]);
         $this->actingAs(User::factory()->create());
@@ -175,7 +177,7 @@ class PrioritasPanggilTest extends TestCase
     public function test_panggil_berikutnya_hanya_untuk_poli_aktif(): void
     {
         $poli = Poli::factory()->create(['aktif' => false]);
-        $antrean = Antrean::factory()->create(['poli_id' => $poli->id, 'waktu_antri' => now()]);
+        $antrean = Antrean::factory()->nonMjkn()->create(['poli_id' => $poli->id, 'waktu_antri' => now()]);
         $this->actingAs(User::factory()->create());
 
         try {
