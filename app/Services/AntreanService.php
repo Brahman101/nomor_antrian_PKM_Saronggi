@@ -2,34 +2,41 @@
 
 namespace App\Services;
 
-use App\Enums\JenisAntrean;
+use App\Enums\JenisPanggilan;
 use App\Enums\StatusAntrean;
 use App\Models\Antrean;
+use App\Models\Loket;
+use App\Models\Panggilan;
 use App\Models\Pengaturan;
-use App\Models\Poli;
+use App\Models\PenomoranHarian;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class AntreanService
 {
-    public function terbitkanNomor(Poli $poli, JenisAntrean $jenis): Antrean
+    public function terbitkanNomor(): Antrean
     {
-        return DB::transaction(function () use ($poli, $jenis) {
-            Poli::query()->whereKey($poli->id)->lockForUpdate()->first();
-
+        return DB::transaction(function (): Antrean {
             $tanggal = now()->toDateString();
 
-            $nomorUrut = (int) Antrean::query()
-                ->where('poli_id', $poli->id)
-                ->where('jenis', $jenis)
-                ->whereDate('tanggal', $tanggal)
-                ->max('nomor_urut') + 1;
+            PenomoranHarian::query()->firstOrCreate(
+                ['tanggal' => $tanggal],
+                ['nomor_terakhir' => 0],
+            );
+
+            $penomoran = PenomoranHarian::query()
+                ->where('tanggal', $tanggal)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $nomorUrut = $penomoran->nomor_terakhir + 1;
+
+            $penomoran->update(['nomor_terakhir' => $nomorUrut]);
 
             return Antrean::create([
-                'poli_id' => $poli->id,
-                'jenis' => $jenis,
+                'loket_id' => null,
                 'tanggal' => $tanggal,
                 'nomor_urut' => $nomorUrut,
-                'kode' => $this->susunKode($poli, $jenis, $nomorUrut),
                 'status' => StatusAntrean::Menunggu,
                 'waktu_antri' => now(),
                 'waktu_diambil' => now(),
@@ -37,82 +44,86 @@ class AntreanService
         });
     }
 
-    public function nomorBerikutnya(Poli $poli): ?Antrean
-    {
-        return $this->antreanMenungguPalingAwal($poli, JenisAntrean::MJKN)
-            ?? $this->antreanMenungguPalingAwal($poli, JenisAntrean::NonMjkn);
-    }
-
-    public function melanggarPrioritas(Antrean $antrean): bool
-    {
-        if ($antrean->status !== StatusAntrean::Menunggu) {
-            return false;
-        }
-
-        return $this->nomorBerikutnya($antrean->poli)?->id !== $antrean->id;
-    }
-
-    public function sedangDipanggil(): ?Antrean
+    public function nomorBerikutnya(): ?Antrean
     {
         return Antrean::query()
-            ->with('poli')
+            ->where('status', StatusAntrean::Menunggu)
             ->whereDate('tanggal', now()->toDateString())
-            ->where('status', StatusAntrean::Dipanggil)
-            ->orderByDesc('waktu_dipanggil')
-            ->orderByDesc('id')
+            ->orderBy('waktu_antri')
+            ->orderBy('id')
             ->first();
     }
 
-    /**
-     * Nomor berikutnya untuk tiap poli aktif, sesuai BR-1.
-     *
-     * @return \Illuminate\Support\Collection<int, array{poli: Poli, antrean: ?Antrean}>
-     */
-    public function berikutnyaPerPoli(): \Illuminate\Support\Collection
+    public function panggilBerikutnya(Loket $loket): ?Antrean
     {
-        return Poli::query()
-            ->where('aktif', true)
-            ->orderBy('kode')
-            ->get()
-            ->map(fn (Poli $poli) => [
-                'poli' => $poli,
-                'antrean' => $this->nomorBerikutnya($poli),
+        return DB::transaction(function () use ($loket): ?Antrean {
+            $antrean = Antrean::query()
+                ->where('status', StatusAntrean::Menunggu)
+                ->whereDate('tanggal', now()->toDateString())
+                ->orderBy('waktu_antri')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->first();
+
+            if ($antrean === null) {
+                return null;
+            }
+
+            return $this->panggil($antrean, $loket);
+        });
+    }
+
+    public function panggil(Antrean $antrean, Loket $loket): Antrean
+    {
+        return DB::transaction(function () use ($antrean, $loket): Antrean {
+            $antrean = Antrean::query()
+                ->whereKey($antrean->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $waktu = now();
+
+            $antrean->update([
+                'loket_id' => $loket->id,
+                'status' => StatusAntrean::Dipanggil,
+                'jumlah_panggil' => $antrean->jumlah_panggil + 1,
+                'waktu_dipanggil' => $waktu,
             ]);
-    }
 
-    public function kembalikanKeAntrean(Antrean $antrean): Antrean
-    {
-        $antrean->update([
-            'status' => StatusAntrean::Menunggu,
-            'waktu_antri' => now(),
-        ]);
+            $this->catatPanggilan($antrean->refresh(), JenisPanggilan::Panggil, $waktu);
 
-        return $antrean->refresh();
-    }
-
-    public function panggil(Antrean $antrean): Antrean
-    {
-        $antrean->update([
-            'status' => StatusAntrean::Dipanggil,
-            'jumlah_panggil' => $antrean->jumlah_panggil + 1,
-            'waktu_dipanggil' => now(),
-        ]);
-
-        return $antrean->refresh();
+            return $antrean;
+        });
     }
 
     public function panggilUlang(Antrean $antrean): Antrean
     {
-        $batas = (int) Pengaturan::nilai('batas_panggil_ulang', (string) config('antrean.batas_panggil_ulang'));
-        $jumlah = $antrean->jumlah_panggil + 1;
+        return DB::transaction(function () use ($antrean): Antrean {
+            $antrean = Antrean::query()
+                ->whereKey($antrean->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $antrean->update([
-            'status' => $jumlah > $batas ? StatusAntrean::Dilewati : StatusAntrean::Dipanggil,
-            'jumlah_panggil' => $jumlah,
-            'waktu_dipanggil' => now(),
-        ]);
+            $jumlah = $antrean->jumlah_panggil + 1;
+            $status = $jumlah > $this->batasPanggilUlang()
+                ? StatusAntrean::Dilewati
+                : StatusAntrean::Dipanggil;
+            $waktu = now();
 
-        return $antrean->refresh();
+            $antrean->update([
+                'status' => $status,
+                'jumlah_panggil' => $jumlah,
+                'waktu_dipanggil' => $waktu,
+            ]);
+
+            $antrean->refresh();
+
+            if ($status === StatusAntrean::Dipanggil) {
+                $this->catatPanggilan($antrean, JenisPanggilan::PanggilUlang, $waktu);
+            }
+
+            return $antrean;
+        });
     }
 
     public function selesaikan(Antrean $antrean): Antrean
@@ -134,29 +145,121 @@ class AntreanService
         return $antrean->refresh();
     }
 
-    private function antreanMenungguPalingAwal(Poli $poli, JenisAntrean $jenis): ?Antrean
+    public function kembalikanKeAntrean(Antrean $antrean): Antrean
+    {
+        $antrean->update([
+            'status' => StatusAntrean::Menunggu,
+            'loket_id' => null,
+            'waktu_antri' => now(),
+        ]);
+
+        return $antrean->refresh();
+    }
+
+    public function sedangDipanggil(): ?Antrean
     {
         return Antrean::query()
-            ->where('poli_id', $poli->id)
-            ->where('jenis', $jenis)
-            ->where('status', StatusAntrean::Menunggu)
+            ->with('loket')
             ->whereDate('tanggal', now()->toDateString())
-            ->orderBy('waktu_antri')
-            ->orderBy('id')
+            ->where('status', StatusAntrean::Dipanggil)
+            ->orderByDesc('waktu_dipanggil')
+            ->orderByDesc('id')
             ->first();
     }
 
-    private function susunKode(Poli $poli, JenisAntrean $jenis, int $nomorUrut): string
+    /**
+     * Panggilan terakhir tiap loket aktif untuk baris status di layar.
+     *
+     * @return Collection<int, array{loket: Loket, antrean: ?Antrean}>
+     */
+    public function sedangDipanggilPerLoket(): Collection
     {
-        $format = Pengaturan::nilai('format_kode', config('antrean.format_kode'));
+        return Loket::query()
+            ->where('aktif', true)
+            ->orderBy('kode')
+            ->get()
+            ->map(fn (Loket $loket) => [
+                'loket' => $loket,
+                'antrean' => Antrean::query()
+                    ->where('loket_id', $loket->id)
+                    ->whereDate('tanggal', now()->toDateString())
+                    ->where('status', StatusAntrean::Dipanggil)
+                    ->orderByDesc('waktu_dipanggil')
+                    ->orderByDesc('id')
+                    ->first(),
+            ]);
+    }
 
-        $hasil = strtr($format, [
-            '{poli}' => $poli->kode,
-            '{jenis}' => $jenis === JenisAntrean::MJKN ? 'J' : 'N',
+    public function jumlahMenunggu(): int
+    {
+        return Antrean::query()
+            ->where('status', StatusAntrean::Menunggu)
+            ->whereDate('tanggal', now()->toDateString())
+            ->count();
+    }
+
+    /**
+     * @return Collection<int, Antrean>
+     */
+    public function dipanggilHariIni(Loket $loket): Collection
+    {
+        return Antrean::query()
+            ->where('loket_id', $loket->id)
+            ->whereDate('tanggal', now()->toDateString())
+            ->where('status', StatusAntrean::Dipanggil)
+            ->orderByDesc('waktu_dipanggil')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Antrean>
+     */
+    public function dilewatiHariIni(Loket $loket): Collection
+    {
+        return Antrean::query()
+            ->where('loket_id', $loket->id)
+            ->whereDate('tanggal', now()->toDateString())
+            ->where('status', StatusAntrean::Dilewati)
+            ->orderBy('waktu_antri')
+            ->orderBy('id')
+            ->get();
+    }
+
+    public function idPanggilanTerakhir(): int
+    {
+        return (int) Panggilan::query()->max('id');
+    }
+
+    /**
+     * @return Collection<int, Panggilan>
+     */
+    public function panggilanSetelah(int $id): Collection
+    {
+        return Panggilan::query()
+            ->with('loket')
+            ->where('id', '>', $id)
+            ->orderBy('id')
+            ->get();
+    }
+
+    private function catatPanggilan(Antrean $antrean, JenisPanggilan $jenis, \DateTimeInterface $waktu): void
+    {
+        Panggilan::create([
+            'antrean_id' => $antrean->id,
+            'loket_id' => $antrean->loket_id,
+            'nomor_urut' => $antrean->nomor_urut,
+            'jumlah_panggil' => $antrean->jumlah_panggil,
+            'jenis' => $jenis,
+            'waktu' => $waktu,
         ]);
+    }
 
-        return preg_replace_callback('/\{urut:(\d+)\}/', function (array $cocok) use ($nomorUrut): string {
-            return str_pad((string) $nomorUrut, (int) $cocok[1], '0', STR_PAD_LEFT);
-        }, $hasil);
+    private function batasPanggilUlang(): int
+    {
+        return (int) Pengaturan::nilai(
+            'batas_panggil_ulang',
+            (string) config('antrean.batas_panggil_ulang'),
+        );
     }
 }

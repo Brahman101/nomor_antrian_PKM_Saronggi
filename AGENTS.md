@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Pendaftaran Puskesmas Saronggi.
+Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Saronggi.
 
 ## Mulai dari sini
 
@@ -10,11 +10,13 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Pendaftaran P
 
 ## Lingkup
 
-- Sistem hanya mengurus antrean loket pendaftaran.
-- Ada tiga antrean terpisah: Loket A, Loket B, dan Loket C.
-- Nomor berupa angka biasa (1, 2, 3, ...), direset setiap hari per loket.
+- Sistem hanya mengurus antrean loket puskesmas untuk Pendaftaran dan Pengaduan.
+- Ada dua loket: Loket Pendaftaran (kode `DAFTAR`) dan Loket Pengaduan (kode `ADUAN`).
+- Kedua loket memakai satu antrean global. Petugas penerima tamu tidak memilih loket; loket ditentukan saat petugas loket memanggil nomor berikutnya.
+- Nomor berupa angka biasa (1, 2, 3, ...), direset setiap hari secara global. Nomor ditampilkan tiga digit (001, 002, ...).
 - Tidak ada data poli, jenis MJKN/non-MJKN, prioritas, atau integrasi SIMPUS. Semua itu ditangani SIMPUS.
 - Tidak ada cetak nomor dan tidak ada kiosk. Nomor ditampilkan di layar petugas penerima tamu.
+- Suara panggilan memakai rekaman lokal di `/display`. Log panggilan dipakai agar setiap panggilan dan panggil ulang diumumkan.
 
 ## Stack
 
@@ -25,6 +27,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Pendaftaran P
 - Layar display memperbarui diri lewat polling 2 sampai 3 detik (interval diatur lewat `ANTREAN_POLL_DETIK`)
 - Dapat di-hosting publik dengan HTTPS; halaman operator wajib login, `/display` sengaja publik
 - Registrasi mandiri dinonaktifkan; akun dibuat oleh pengelola lewat command
+- Suara memakai file rekaman lokal di `public/suara/`; tidak ada layanan TTS eksternal
 
 ## Perintah
 
@@ -34,7 +37,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Pendaftaran P
 - Data awal produksi (loket + pengaturan, tanpa akun demo): `php artisan db:seed --class=DataAwalSeeder`
 - Buat akun admin produksi: `php artisan antrean:buat-admin`
 - Buat akun petugas penerima tamu: `php artisan antrean:buat-penerima`
-- Buat akun petugas loket: `php artisan antrean:buat-petugas --loket=A`
+- Buat akun petugas loket: `php artisan antrean:buat-petugas --loket=DAFTAR`
 - Build aset: `npm run build`
 
 Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset, gunakan `.env` produksi, dan jalankan `php artisan migrate --force`; jangan pernah menjalankan seed demo di produksi.
@@ -42,27 +45,30 @@ Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset,
 ## Cara bekerja
 
 - Satu langkah kecil per giliran, lalu berhenti dan tunggu pemilik proyek. Mulai dengan rencana singkat, bukan kode, bila langkahnya besar.
-- Tes dulu untuk logika inti. Setiap aturan di PRD bagian 5 wajib punya tes (penomoran, reset harian, FIFO, batas panggilan, dilewati, dikembalikan, isolasi loket).
+- Tes dulu untuk logika inti. Setiap aturan di PRD bagian 5 wajib punya tes (penomoran global, reset harian, FIFO global, batas panggilan, dilewati, dikembalikan, isolasi panggilan, log panggilan, pengumuman suara).
 - Aturan penomoran dan pemilihan nomor berikutnya hanya di satu service. Jangan menyebarkan logika antrean ke controller atau tampilan.
-- Penerbitan nomor aman dari nomor ganda: gunakan transaksi database dengan penguncian (lockForUpdate) dan batasan unik (loket_id, tanggal, nomor_urut).
-- Nomor tidak memakai prefiks atau format kode. Batas panggil ulang berada di pengaturan, bukan tertulis mati di kode.
-- Satu akun hanya terhubung ke satu loket. Petugas loket hanya boleh melihat dan memanggil antrean loketnya sendiri.
-- Layar display menampilkan satu panggilan besar (nomor + loket) dan baris kecil status terakhir tiap loket.
+- Penerbitan nomor aman dari nomor ganda: gunakan transaksi database dengan penguncian baris `penomoran_harian` (lockForUpdate) dan batasan unik (tanggal, nomor_urut).
+- Nomor tidak memakai prefiks atau format kode. Nomor tampil tiga digit. Batas panggil ulang berada di pengaturan, bukan tertulis mati di kode.
+- Satu akun hanya terhubung ke satu loket. Petugas loket boleh memanggil dari antrean global, tetapi hanya boleh mengelola panggilan yang dibuatnya.
+- Log panggilan dibuat dalam transaksi yang sama dengan perubahan status antrean. Jangan menulis log untuk panggil ulang yang berubah menjadi dilewati.
+- Display hanya memutar log panggilan baru. Jangan memutar ulang panggilan lama saat display dibuka atau dimuat ulang.
+- Layar display menampilkan satu panggilan besar (nomor + loket) dan baris kecil status terakhir tiap loket. Suara hanya diputar di display.
 - Nama tabel dan kolom mengikuti PRD bagian 8. Antarmuka berbahasa Indonesia.
 - Zona waktu Asia/Jakarta; reset harian berdasarkan tanggal lokal.
 - Gunakan komponen dan konvensi bawaan Laravel; hindari paket tambahan kecuali benar-benar perlu, dan sebutkan alasannya.
-- Commit kecil dan sering, dengan pesan yang jelas, setiap satu langkah berhasil.
+- Commit kecil dan sering, dengan pesan yang jelas, setiap satu langkah berhasil dan disetujui pemilik proyek.
 
 ## Urutan pengerjaan
 
-1. PRD v0.3 dan AGENTS
-2. Migrasi dan model loket, antrean, dan akun; fungsi penerbitan nomor dan pemilihan nomor berikutnya, beserta tes
+1. PRD v0.4 dan AGENTS
+2. Migrasi dan model loket, antrean, dan penomoran_harian; fungsi penerbitan nomor dan pemilihan nomor berikutnya, beserta tes
 3. Login dan peran (penerima, petugas, admin); kelola loket
-4. Halaman petugas penerima tamu: terbitkan nomor per loket
-5. Halaman petugas loket: panggil, panggil ulang, lewati, selesai, daftar dilewati, kembalikan
+4. Halaman petugas penerima tamu: terbitkan nomor global
+5. Halaman petugas loket: panggil dari antrean global, panggil ulang, lewati, selesai, daftar dilewati, kembalikan
 6. Layar display ruang tunggu
-7. Riwayat dan ekspor CSV
-8. Seeder, command akun, build, dan checklist deploy
+7. Suara panggilan dan log panggilan
+8. Riwayat dan ekspor CSV
+9. Seeder, command akun, build, dan checklist deploy
 
 Jangan lompat ke langkah berikutnya sebelum langkah yang sedang dikerjakan lulus tes dan disetujui.
 
@@ -72,6 +78,7 @@ Jangan lompat ke langkah berikutnya sebelum langkah yang sedang dikerjakan lulus
 - Menambah data poli, jenis MJKN/non-MJKN, prioritas, atau integrasi SIMPUS
 - Menambah fitur di luar PRD bagian 6, atau mengerjakan hal di bagian 7
 - Menambah cetak nomor atau kiosk tanpa persetujuan pemilik proyek
+- Menambah layanan TTS eksternal/cloud atau paket suara baru tanpa persetujuan pemilik proyek
 - Mengubah aturan bisnis di PRD tanpa persetujuan pemilik proyek
 - Menghapus, melonggarkan, atau melewati tes agar lulus
 - Membuka halaman operator tanpa login/HTTPS, atau menambah ketergantungan pada layanan eksternal di luar hosting

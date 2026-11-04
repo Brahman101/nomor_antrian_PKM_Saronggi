@@ -10,11 +10,9 @@ return new class extends Migration
     {
         Schema::create('antrean', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('poli_id')->constrained('poli');
-            $table->string('jenis');
+            $table->foreignId('loket_id')->nullable()->constrained('loket')->nullOnDelete();
             $table->date('tanggal');
             $table->unsignedInteger('nomor_urut');
-            $table->string('kode');
             $table->string('status')->default('menunggu');
             $table->unsignedTinyInteger('jumlah_panggil')->default(0);
             $table->timestamp('waktu_antri')->nullable();
@@ -23,7 +21,7 @@ return new class extends Migration
             $table->timestamp('waktu_selesai')->nullable();
             $table->timestamps();
 
-            $table->unique(['poli_id', 'jenis', 'tanggal', 'nomor_urut']);
+            $table->unique(['tanggal', 'nomor_urut']);
         });
     }
 

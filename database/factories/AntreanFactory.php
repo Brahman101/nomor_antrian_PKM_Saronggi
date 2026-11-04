@@ -2,10 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Enums\JenisAntrean;
 use App\Enums\StatusAntrean;
 use App\Models\Antrean;
-use App\Models\Poli;
+use App\Models\Loket;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,25 +12,27 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class AntreanFactory extends Factory
 {
+    protected $model = Antrean::class;
+
     public function definition(): array
     {
         return [
-            'poli_id' => Poli::factory(),
-            'jenis' => JenisAntrean::MJKN,
-            'tanggal' => now()->toDateString(),
-            'nomor_urut' => 1,
-            'kode' => 'UJ-001',
+            'loket_id' => null,
+            'tanggal' => today(),
+            'nomor_urut' => fake()->unique()->numberBetween(1, 999999),
             'status' => StatusAntrean::Menunggu,
             'jumlah_panggil' => 0,
             'waktu_antri' => now(),
             'waktu_diambil' => now(),
+            'waktu_dipanggil' => null,
+            'waktu_selesai' => null,
         ];
     }
 
-    public function nonMjkn(): static
+    public function untukLoket(Loket $loket): static
     {
         return $this->state(fn (array $attributes) => [
-            'jenis' => JenisAntrean::NonMjkn,
+            'loket_id' => $loket->id,
         ]);
     }
 

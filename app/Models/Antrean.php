@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
-use App\Enums\JenisAntrean;
 use App\Enums\StatusAntrean;
 use Database\Factories\AntreanFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Antrean extends Model
 {
@@ -17,11 +17,9 @@ class Antrean extends Model
     protected $table = 'antrean';
 
     protected $fillable = [
-        'poli_id',
-        'jenis',
+        'loket_id',
         'tanggal',
         'nomor_urut',
-        'kode',
         'status',
         'jumlah_panggil',
         'waktu_antri',
@@ -33,7 +31,6 @@ class Antrean extends Model
     protected function casts(): array
     {
         return [
-            'jenis' => JenisAntrean::class,
             'status' => StatusAntrean::class,
             'tanggal' => 'date',
             'nomor_urut' => 'integer',
@@ -45,8 +42,18 @@ class Antrean extends Model
         ];
     }
 
-    public function poli(): BelongsTo
+    public function loket(): BelongsTo
     {
-        return $this->belongsTo(Poli::class);
+        return $this->belongsTo(Loket::class);
+    }
+
+    public function panggilan(): HasMany
+    {
+        return $this->hasMany(Panggilan::class);
+    }
+
+    public function nomorTampil(): string
+    {
+        return str_pad((string) $this->nomor_urut, 3, '0', STR_PAD_LEFT);
     }
 }

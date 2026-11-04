@@ -31,19 +31,26 @@ new class extends Component
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                        Dasbor
                     </x-nav-link>
-                    <x-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
-                        {{ __('Loket') }}
-                    </x-nav-link>
-                    <x-nav-link :href="route('display')" target="_blank">
-                        {{ __('Display') }}
-                    </x-nav-link>
-                    @if (auth()->user()->adalahAdmin())
-                        <x-nav-link :href="route('kelola-poli')" :active="request()->routeIs('kelola-poli')" wire:navigate>
-                            {{ __('Kelola Poli') }}
+                    @if (auth()->user()->adalahPenerima())
+                        <x-nav-link :href="route('penerima')" :active="request()->routeIs('penerima')" wire:navigate>
+                            Penerima Tamu
                         </x-nav-link>
                     @endif
+                    @if (auth()->user()->adalahPetugas() && auth()->user()->loket)
+                        <x-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
+                            Loket {{ auth()->user()->loket->kode }}
+                        </x-nav-link>
+                    @endif
+                    @if (auth()->user()->adalahAdmin())
+                        <x-nav-link :href="route('kelola-loket')" :active="request()->routeIs('kelola-loket')" wire:navigate>
+                            Kelola Loket
+                        </x-nav-link>
+                    @endif
+                    <x-nav-link :href="route('display')" target="_blank">
+                        Display
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -64,13 +71,13 @@ new class extends Component
 
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile')" wire:navigate>
-                            {{ __('Profile') }}
+                            Profil
                         </x-dropdown-link>
 
                         <!-- Authentication -->
                         <button wire:click="logout" class="w-full text-start">
                             <x-dropdown-link>
-                                {{ __('Log Out') }}
+                                Keluar
                             </x-dropdown-link>
                         </button>
                     </x-slot>
@@ -93,19 +100,26 @@ new class extends Component
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
-                {{ __('Dashboard') }}
+                Dasbor
             </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
-                {{ __('Loket') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('display')" target="_blank">
-                {{ __('Display') }}
-            </x-responsive-nav-link>
-            @if (auth()->user()->adalahAdmin())
-                <x-responsive-nav-link :href="route('kelola-poli')" :active="request()->routeIs('kelola-poli')" wire:navigate>
-                    {{ __('Kelola Poli') }}
+            @if (auth()->user()->adalahPenerima())
+                <x-responsive-nav-link :href="route('penerima')" :active="request()->routeIs('penerima')" wire:navigate>
+                    Penerima Tamu
                 </x-responsive-nav-link>
             @endif
+            @if (auth()->user()->adalahPetugas() && auth()->user()->loket)
+                <x-responsive-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
+                    Loket {{ auth()->user()->loket->kode }}
+                </x-responsive-nav-link>
+            @endif
+            @if (auth()->user()->adalahAdmin())
+                <x-responsive-nav-link :href="route('kelola-loket')" :active="request()->routeIs('kelola-loket')" wire:navigate>
+                    Kelola Loket
+                </x-responsive-nav-link>
+            @endif
+            <x-responsive-nav-link :href="route('display')" target="_blank">
+                Display
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
@@ -117,13 +131,13 @@ new class extends Component
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile')" wire:navigate>
-                    {{ __('Profile') }}
+                    Profil
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
                 <button wire:click="logout" class="w-full text-start">
                     <x-responsive-nav-link>
-                        {{ __('Log Out') }}
+                        Keluar
                     </x-responsive-nav-link>
                 </button>
             </div>

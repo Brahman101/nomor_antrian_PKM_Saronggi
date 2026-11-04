@@ -1,13 +1,13 @@
 <?php
 
-use App\Models\Poli;
+use App\Models\Loket;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
-    public ?Poli $poliSedangDiedit = null;
+    public ?Loket $loketSedangDiedit = null;
 
     public string $kode = '';
 
@@ -22,7 +22,7 @@ new #[Layout('layouts.app')] class extends Component
                 'required',
                 'string',
                 'max:10',
-                Rule::unique('poli', 'kode')->ignore($this->poliSedangDiedit?->id),
+                Rule::unique('loket', 'kode')->ignore($this->loketSedangDiedit?->id),
             ],
             'nama' => ['required', 'string', 'max:255'],
             'aktif' => ['boolean'],
@@ -32,46 +32,48 @@ new #[Layout('layouts.app')] class extends Component
     public function with(): array
     {
         return [
-            'daftarPoli' => Poli::query()->orderBy('kode')->get(),
+            'daftarLoket' => Loket::query()->orderBy('kode')->get(),
         ];
     }
 
     public function simpan(): void
     {
+        $this->kode = strtoupper(trim($this->kode));
+
         $data = $this->validate();
 
-        if ($this->poliSedangDiedit !== null) {
-            $this->poliSedangDiedit->update($data);
+        if ($this->loketSedangDiedit !== null) {
+            $this->loketSedangDiedit->update($data);
         } else {
-            Poli::create($data);
+            Loket::create($data);
         }
 
-        $this->reset('kode', 'nama', 'aktif', 'poliSedangDiedit');
+        $this->reset('kode', 'nama', 'aktif', 'loketSedangDiedit');
         $this->aktif = true;
-        session()->flash('sukses', 'Data poli tersimpan.');
+        session()->flash('sukses', 'Data loket tersimpan.');
     }
 
     public function edit(int $id): void
     {
-        $poli = Poli::findOrFail($id);
+        $loket = Loket::findOrFail($id);
 
-        $this->poliSedangDiedit = $poli;
-        $this->kode = $poli->kode;
-        $this->nama = $poli->nama;
-        $this->aktif = $poli->aktif;
+        $this->loketSedangDiedit = $loket;
+        $this->kode = $loket->kode;
+        $this->nama = $loket->nama;
+        $this->aktif = $loket->aktif;
     }
 
     public function batal(): void
     {
-        $this->reset('kode', 'nama', 'aktif', 'poliSedangDiedit');
+        $this->reset('kode', 'nama', 'aktif', 'loketSedangDiedit');
         $this->aktif = true;
         $this->resetValidation();
     }
 
     public function toggleAktif(int $id): void
     {
-        $poli = Poli::findOrFail($id);
-        $poli->update(['aktif' => ! $poli->aktif]);
+        $loket = Loket::findOrFail($id);
+        $loket->update(['aktif' => ! $loket->aktif]);
     }
 }; ?>
 
@@ -84,7 +86,7 @@ new #[Layout('layouts.app')] class extends Component
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">
-                    {{ $poliSedangDiedit ? 'Ubah Poli' : 'Tambah Poli' }}
+                    {{ $loketSedangDiedit ? 'Ubah Loket' : 'Tambah Loket' }}
                 </h3>
 
                 <form wire:submit="simpan" class="space-y-4">
@@ -107,7 +109,7 @@ new #[Layout('layouts.app')] class extends Component
 
                     <div class="flex gap-3">
                         <x-primary-button type="submit">Simpan</x-primary-button>
-                        @if ($poliSedangDiedit)
+                        @if ($loketSedangDiedit)
                             <x-secondary-button type="button" wire:click="batal">Batal</x-secondary-button>
                         @endif
                     </div>
@@ -117,7 +119,7 @@ new #[Layout('layouts.app')] class extends Component
 
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Daftar Poli</h3>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Daftar Loket</h3>
 
                 <table class="w-full text-left text-sm">
                     <thead>
@@ -129,25 +131,25 @@ new #[Layout('layouts.app')] class extends Component
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($daftarPoli as $poli)
+                        @forelse ($daftarLoket as $loket)
                             <tr class="border-b border-gray-100">
-                                <td class="py-2 pr-4 font-medium text-gray-900">{{ $poli->kode }}</td>
-                                <td class="py-2 pr-4 text-gray-900">{{ $poli->nama }}</td>
+                                <td class="py-2 pr-4 font-medium text-gray-900">{{ $loket->kode }}</td>
+                                <td class="py-2 pr-4 text-gray-900">{{ $loket->nama }}</td>
                                 <td class="py-2 pr-4">
-                                    <span class="px-2 py-1 rounded text-xs {{ $poli->aktif ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700' }}">
-                                        {{ $poli->aktif ? 'Aktif' : 'Nonaktif' }}
+                                    <span class="px-2 py-1 rounded text-xs {{ $loket->aktif ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-700' }}">
+                                        {{ $loket->aktif ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
                                 <td class="py-2 space-x-2">
-                                    <button wire:click="edit({{ $poli->id }})" class="text-indigo-600 hover:underline">Ubah</button>
-                                    <button wire:click="toggleAktif({{ $poli->id }})" class="text-gray-600 hover:underline">
-                                        {{ $poli->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    <button wire:click="edit({{ $loket->id }})" class="text-indigo-600 hover:underline">Ubah</button>
+                                    <button wire:click="toggleAktif({{ $loket->id }})" class="text-gray-600 hover:underline">
+                                        {{ $loket->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
                                     </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-4 text-center text-gray-500">Belum ada poli.</td>
+                                <td colspan="4" class="py-4 text-center text-gray-500">Belum ada loket.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
-use Database\Factories\PoliFactory;
+use Database\Factories\LoketFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Poli extends Model
+class Loket extends Model
 {
-    /** @use HasFactory<PoliFactory> */
+    /** @use HasFactory<LoketFactory> */
     use HasFactory;
 
-    protected $table = 'poli';
+    protected $table = 'loket';
 
     protected $fillable = [
         'kode',
@@ -30,5 +30,15 @@ class Poli extends Model
     public function antrean(): HasMany
     {
         return $this->hasMany(Antrean::class);
+    }
+
+    public function panggilan(): HasMany
+    {
+        return $this->hasMany(Panggilan::class);
+    }
+
+    public function pengguna(): HasMany
+    {
+        return $this->hasMany(User::class);
     }
 }

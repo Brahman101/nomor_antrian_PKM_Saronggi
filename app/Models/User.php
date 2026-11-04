@@ -8,10 +8,11 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'peran'])]
+#[Fillable(['name', 'email', 'password', 'peran', 'loket_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,9 +33,19 @@ class User extends Authenticatable
         ];
     }
 
+    public function loket(): BelongsTo
+    {
+        return $this->belongsTo(Loket::class);
+    }
+
     public function adalahAdmin(): bool
     {
         return $this->peran === Peran::Admin;
+    }
+
+    public function adalahPenerima(): bool
+    {
+        return $this->peran === Peran::Penerima;
     }
 
     public function adalahPetugas(): bool

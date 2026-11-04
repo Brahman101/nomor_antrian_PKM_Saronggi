@@ -13,12 +13,16 @@ Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
 
-Volt::route('kelola-poli', 'kelola-poli')
+Volt::route('kelola-loket', 'kelola-loket')
     ->middleware(['auth', 'verified', 'peran:admin'])
-    ->name('kelola-poli');
+    ->name('kelola-loket');
+
+Volt::route('penerima', 'penerima')
+    ->middleware(['auth', 'verified', 'peran:penerima'])
+    ->name('penerima');
 
 Volt::route('loket', 'loket')
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'peran:petugas'])
     ->name('loket');
 
 Volt::route('display', 'display')

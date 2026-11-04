@@ -8,17 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('poli', function (Blueprint $table) {
-            $table->id();
-            $table->string('kode')->unique();
-            $table->string('nama');
-            $table->boolean('aktif')->default(true);
+        Schema::create('penomoran_harian', function (Blueprint $table) {
+            $table->date('tanggal')->primary();
+            $table->unsignedInteger('nomor_terakhir')->default(0);
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('poli');
+        Schema::dropIfExists('penomoran_harian');
     }
 };
