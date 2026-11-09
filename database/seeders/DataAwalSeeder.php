@@ -22,10 +22,5 @@ class DataAwalSeeder extends Seeder
             ['kode' => 'DAFTAR'],
             ['nama' => 'Loket Pendaftaran', 'aktif' => true],
         );
-
-        Loket::firstOrCreate(
-            ['kode' => 'ADUAN'],
-            ['nama' => 'Loket Pengaduan', 'aktif' => true],
-        );
     }
 }

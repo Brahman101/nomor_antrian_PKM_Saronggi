@@ -59,7 +59,7 @@ class PanggilanAntreanTest extends TestCase
     public function test_dua_loket_memanggil_berurutan_dari_antrean_global(): void
     {
         $loketA = Loket::factory()->create(['kode' => 'DAFTAR']);
-        $loketB = Loket::factory()->create(['kode' => 'ADUAN']);
+        $loketB = Loket::factory()->create(['kode' => 'LAIN']);
         $pertama = Antrean::factory()->create([
             'nomor_urut' => 1,
             'waktu_antri' => now()->subMinutes(10),
@@ -182,7 +182,7 @@ class PanggilanAntreanTest extends TestCase
     public function test_sedang_dipanggil_per_loket_mengambil_panggilan_terakhir_tiap_loket(): void
     {
         $loketA = Loket::factory()->create(['kode' => 'DAFTAR']);
-        $loketB = Loket::factory()->create(['kode' => 'ADUAN']);
+        $loketB = Loket::factory()->create(['kode' => 'LAIN']);
         $a1 = Antrean::factory()->create(['nomor_urut' => 1]);
         $a2 = Antrean::factory()->create(['nomor_urut' => 2]);
         $b1 = Antrean::factory()->create(['nomor_urut' => 3]);
@@ -195,6 +195,6 @@ class PanggilanAntreanTest extends TestCase
             ->keyBy(fn (array $baris) => $baris['loket']->kode);
 
         $this->assertTrue($hasil['DAFTAR']['antrean']->is($a2));
-        $this->assertTrue($hasil['ADUAN']['antrean']->is($b1));
+        $this->assertTrue($hasil['LAIN']['antrean']->is($b1));
     }
 }

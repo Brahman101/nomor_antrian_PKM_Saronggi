@@ -15,11 +15,6 @@ class DemoUserSeeder extends Seeder
             'email' => 'admin@example.com',
         ]);
 
-        User::factory()->penerima()->create([
-            'name' => 'Petugas Penerima Tamu',
-            'email' => 'penerima@example.com',
-        ]);
-
         Loket::query()->orderBy('kode')->each(function (Loket $loket) {
             User::factory()->petugas($loket)->create([
                 'name' => 'Petugas Loket '.$loket->kode,

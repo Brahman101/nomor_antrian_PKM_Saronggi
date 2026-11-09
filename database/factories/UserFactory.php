@@ -32,7 +32,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'peran' => Peran::Penerima,
+            'peran' => Peran::Petugas,
             'loket_id' => null,
         ];
     }
@@ -41,14 +41,6 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'peran' => Peran::Admin,
-            'loket_id' => null,
-        ]);
-    }
-
-    public function penerima(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'peran' => Peran::Penerima,
             'loket_id' => null,
         ]);
     }

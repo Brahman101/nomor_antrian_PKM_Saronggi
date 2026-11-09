@@ -16,7 +16,6 @@ const DAFTAR_KLIP = [
     'frasa/silahkan-menuju.mp3',
     'kata/loket.mp3',
     'kata/pendaftaran.mp3',
-    'kata/pengaduan.mp3',
 ];
 
 let terpasang = false;

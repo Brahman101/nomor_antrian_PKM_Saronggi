@@ -42,7 +42,6 @@ return [
         'backlog_maks' => (int) env('ANTREAN_BACKLOG_MAKS', 20),
         'peta_loket' => [
             'DAFTAR' => 'pendaftaran',
-            'ADUAN' => 'pengaduan',
         ],
     ],
 

@@ -43,11 +43,6 @@ class User extends Authenticatable
         return $this->peran === Peran::Admin;
     }
 
-    public function adalahPenerima(): bool
-    {
-        return $this->peran === Peran::Penerima;
-    }
-
     public function adalahPetugas(): bool
     {
         return $this->peran === Peran::Petugas;

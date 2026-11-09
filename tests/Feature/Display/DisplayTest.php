@@ -32,22 +32,19 @@ class DisplayTest extends TestCase
             ->assertSee('Loket Pendaftaran');
     }
 
-    public function test_display_menampilkan_status_terakhir_tiap_loket_aktif(): void
+    public function test_display_menampilkan_status_terakhir_loket_aktif(): void
     {
-        $loketA = Loket::factory()->create(['kode' => 'DAFTAR', 'nama' => 'Loket Pendaftaran']);
-        $loketB = Loket::factory()->create(['kode' => 'ADUAN', 'nama' => 'Loket Pengaduan']);
-        $a = Antrean::factory()->create(['nomor_urut' => 1]);
-        $b = Antrean::factory()->create(['nomor_urut' => 2]);
+        $loket = Loket::factory()->create(['kode' => 'DAFTAR', 'nama' => 'Loket Pendaftaran']);
+        $pertama = Antrean::factory()->create(['nomor_urut' => 1]);
+        $kedua = Antrean::factory()->create(['nomor_urut' => 2]);
 
-        app(AntreanService::class)->panggil($a, $loketA);
-        app(AntreanService::class)->panggil($b, $loketB);
+        app(AntreanService::class)->panggil($pertama, $loket);
+        app(AntreanService::class)->panggil($kedua, $loket);
 
         $this->get('/display')
             ->assertOk()
             ->assertSee('002')
-            ->assertSee('001')
-            ->assertSee('Loket Pendaftaran')
-            ->assertSee('Loket Pengaduan');
+            ->assertSee('Loket Pendaftaran');
     }
 
     public function test_display_tampil_tanpa_panggilan_saat_tidak_ada(): void

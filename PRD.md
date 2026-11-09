@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.4 (4 November 2026)
+Status: Draf v0.5 (9 November 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -12,21 +12,23 @@ Puskesmas Saronggi memakai sistem puskesmas terpusat (SIMPUS) untuk pendaftaran,
 
 Kebutuhan yang tersisa adalah antrean di loket puskesmas: pasien datang, mengambil nomor, menunggu, lalu dipanggil ke salah satu loket. Setelah dilayani di loket, urusan tujuan poli dan prioritas MJKN sepenuhnya berada di SIMPUS.
 
-**Pembaruan 4 November 2026.** Lingkup mencakup dua loket, yaitu Loket Pendaftaran dan Loket Pengaduan. Kedua loket memakai satu antrean global. Petugas penerima tamu menerbitkan nomor tanpa memilih loket; loket tujuan ditentukan saat petugas loket memanggil nomor berikutnya. Nomor berupa angka biasa, ditampilkan tiga digit (001, 002, ...), dan direset setiap hari. Display ruang tunggu mengumumkan nomor dan loket tujuan lewat rekaman suara lokal.
+**Pembaruan 9 November 2026.** Lingkup disesuaikan dengan SOP Puskesmas Saronggi: hanya ada Loket Pendaftaran. Tidak ada petugas penerima tamu terpisah; petugas loket menerbitkan nomor sekaligus memanggil nomor berikutnya. Nomor berupa angka biasa, ditampilkan tiga digit (001, 002, ...), dan direset setiap hari. Display ruang tunggu mengumumkan nomor dan Loket Pendaftaran lewat rekaman suara lokal.
+
+SOP pasien baru dan pasien lama tetap menjadi acuan kerja petugas, tetapi hanya langkah pengambilan nomor, pemanggilan, dan penantian yang dibantu sistem. Langkah identitas, keluhan, SIMPUS, kartu berobat, rekam medis, dan distribusi klaster dilakukan di luar sistem.
 
 Tujuan:
 
 - Pasien dipanggil lewat nomor, bukan nama dan asal.
 - Nomor yang sedang dipanggil tampil jelas di ruang tunggu.
 - Panggilan nomor dan loket terdengar jelas di ruang tunggu.
-- Petugas loket dapat memanggil dari antrean global, memanggil ulang, melewati, menyelesaikan, dan mengembalikan nomor dilewati.
+- Petugas loket dapat menerbitkan nomor, memanggil dari antrean global, memanggil ulang, melewati, menyelesaikan, dan mengembalikan nomor dilewati.
 - Sistem tetap kecil, stabil, dan mudah digantikan.
 
 ## 2. Prinsip desain
 
 - Kecil dan tegas. Hanya fitur di bagian 6. Hal lain masuk bagian 7.
 - Tidak menyimpan identitas pasien. Sistem hanya mengenal nomor, loket, dan waktu.
-- Satu antrean global untuk dua loket. Loket ditentukan saat nomor dipanggil. Nomor yang sama tidak muncul di dua loket pada hari yang sama.
+- Satu antrean global untuk Loket Pendaftaran. Loket tujuan ditetapkan saat nomor dipanggil.
 - Nomor polos tanpa prefiks, contoh 1, 2, 3. Penomoran bersifat global dan direset setiap hari. Nomor ditampilkan tiga digit (001, 002, ...).
 - Dapat di-hosting publik dengan HTTPS; halaman operator wajib login, sedangkan layar display sengaja publik.
 - Mudah dipindahkan. Riwayat antrean dapat diekspor ke CSV.
@@ -37,22 +39,21 @@ Tujuan:
 
 | Peran | Kebutuhan |
 | --- | --- |
-| Petugas penerima tamu | Menerbitkan nomor dari antrean global dan melihat jumlah antrean menunggu; tidak memilih loket |
-| Petugas loket Pendaftaran/Pengaduan | Memanggil nomor berikutnya dari antrean global, memanggil ulang, melewati, menyelesaikan, dan mengembalikan nomor dilewati; hanya mengelola panggilan yang dibuatnya |
+| Petugas loket Pendaftaran | Menerbitkan nomor dari antrean global, melihat jumlah antrean menunggu, memanggil nomor berikutnya, memanggil ulang, melewati, menyelesaikan, dan mengembalikan nomor dilewati; tidak memilih loket |
 | Admin | Mengelola loket, riwayat, ekspor, dan akun lewat command; belum ada UI manajemen pengguna |
-| Pasien | Membawa nomor, melihat layar ruang tunggu, mendengar panggilan |
+| Pasien | Mengambil nomor, melihat layar ruang tunggu, mendengar panggilan |
 
-Satu akun hanya terhubung ke satu loket. Akun petugas penerima tamu dan admin terpisah dari akun petugas loket.
+Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket dan tidak mengoperasikan antrean.
 
 ## 4. Alur utama
 
-1. Pasien datang ke meja penerima tamu.
-2. Petugas penerima tamu menerbitkan nomor lewat sistem. Tidak ada pilihan loket.
+1. Pasien datang ke Loket Pendaftaran.
+2. Petugas loket menerbitkan nomor lewat sistem. Tidak ada pilihan loket.
 3. Sistem menampilkan nomor yang baru diterbitkan dalam format tiga digit. Petugas memberitahukan nomor kepada pasien. Tidak ada cetak nomor.
 4. Pasien menunggu di ruang tunggu.
 5. Petugas loket memanggil nomor berikutnya dari antrean global. Sistem menetapkan loket pemanggil. Nomor dan nama loket tampil di layar dan diumumkan lewat suara.
-6. Pasien menuju loket yang disebut dan dilayani. Petugas menandai selesai.
-7. Tujuan poli dan status MJKN dicatat dan diatur di SIMPUS, bukan di sistem ini.
+6. Pasien menuju loket dan dilayani sesuai SOP pasien baru atau pasien lama. Petugas menandai selesai.
+7. Langkah identitas, keluhan, SIMPUS, kartu berobat, rekam medis, distribusi klaster, tujuan poli, dan status MJKN dilakukan di luar sistem ini.
 
 ## 5. Aturan bisnis
 
@@ -70,28 +71,28 @@ Satu akun hanya terhubung ke satu loket. Akun petugas penerima tamu dan admin te
 
 **BR-7. Tanpa prioritas dan tanpa poli.** Tidak ada prioritas MJKN, lansia, ibu hamil, atau darurat di sistem ini. Tidak ada data poli tujuan. Semua itu menjadi kewenangan SIMPUS.
 
-**BR-8. Isolasi panggilan.** Setiap petugas loket dapat melihat antrean global yang belum dipanggil dan memanggil nomor berikutnya. Petugas hanya dapat memanggil ulang, melewati, menyelesaikan, atau mengembalikan nomor yang pernah ia panggil. Admin dapat melihat seluruh loket untuk keperluan riwayat dan ekspor.
+**BR-8. Isolasi panggilan.** Petugas loket dapat melihat antrean global yang belum dipanggil dan memanggil nomor berikutnya. Petugas hanya dapat memanggil ulang, melewati, menyelesaikan, atau mengembalikan nomor yang pernah ia panggil. Admin dapat melihat riwayat dan ekspor tanpa mengoperasikan antrean.
 
 **BR-9. Log panggilan.** Setiap panggilan atau panggil ulang yang menghasilkan status dipanggil menulis satu baris log panggilan yang tidak diubah: antrean, loket, nomor, jumlah panggilan, jenis, dan waktu. Panggil ulang yang melewati batas dan mengubah status menjadi dilewati tidak menulis log panggilan. Log dipakai display untuk mengumumkan setiap panggilan secara berurutan, termasuk panggilan yang terjadi cepat berturut-turut.
 
-**BR-10. Pengumuman suara.** Display mengumumkan nomor dan nama loket untuk setiap log panggilan baru, sekali per log. Suara memakai rekaman lokal; tidak ada TTS eksternal. Panggilan lama tidak diputar ulang saat display dibuka. Jika suara belum aktif karena kebijakan autoplay browser, petugas mengaktifkannya sekali lewat tombol di display.
+**BR-10. Pengumuman suara.** Display mengumumkan nomor dan nama Loket Pendaftaran untuk setiap log panggilan baru, sekali per log. Suara memakai rekaman lokal; tidak ada TTS eksternal. Panggilan lama tidak diputar ulang saat display dibuka. Jika suara belum aktif karena kebijakan autoplay browser, petugas mengaktifkannya sekali lewat tombol di display.
 
 ## 6. Fitur Fase 1 (termasuk)
 
 Inti (wajib):
 
 - F1. Login petugas dan admin
-- F2. Kelola loket (kode, nama, aktif); data awal `Loket Pendaftaran` (kode `DAFTAR`) dan `Loket Pengaduan` (kode `ADUAN`)
-- F3. Terbitkan nomor oleh petugas penerima tamu: tampilkan nomor baru tiga digit dan jumlah antrean menunggu global; tidak ada pilihan loket
+- F2. Kelola loket (kode, nama, aktif); data awal hanya `Loket Pendaftaran` (kode `DAFTAR`). Menu dipertahankan untuk kemungkinan loket tambahan di masa depan.
+- F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit dan jumlah antrean menunggu global; tidak ada pilihan loket
 - F4. Tampilan petugas loket: panggil berikutnya dari antrean global, panggil ulang, lewati, selesai; hanya untuk panggilan yang dibuat oleh loket tersebut
-- F5. Daftar nomor dilewati per loket pemanggil dengan tombol kembalikan ke antrean global
+- F5. Daftar nomor dilewati loket pemanggil dengan tombol kembalikan ke antrean global
 - F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah baris kecil status terakhir tiap loket; nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter
 - F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai) dan ekspor CSV untuk admin
-- F8. Suara panggilan lokal di display: nomor dan loket tujuan, diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
+- F8. Suara panggilan lokal di display: nomor dan Loket Pendaftaran, diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
 
 Pendukung:
 
-- Pembuatan akun petugas loket dan petugas penerima tamu lewat command; belum ada UI manajemen pengguna
+- Pembuatan akun admin dan petugas loket lewat command; belum ada UI manajemen pengguna
 - Indikator koneksi terputus dan pemulihan otomatis pada layar display
 - Interval polling display dapat diatur lewat `ANTREAN_POLL_DETIK`
 - Log panggilan disimpan sebagai riwayat panggilan dan sumber pengumuman suara
@@ -100,6 +101,7 @@ Pendukung:
 ## 7. Di luar cakupan (tidak termasuk)
 
 - Data identitas pasien, rekam medis, farmasi, pembayaran
+- Langkah SOP pasien baru/lama di luar antrean: KTP/KK, keluhan, NIK, entry SIMPUS, kartu berobat, distribusi rekam medis, dan klaster tujuan
 - Integrasi SIMPUS/MJKN, data poli, dan prioritas MJKN
 - Kiosk mandiri, cetak nomor, notifikasi WhatsApp/SMS, aplikasi mobile
 - Suara panggilan berbasis layanan TTS eksternal/cloud dan teks berjalan
@@ -110,7 +112,7 @@ Pendukung:
 ## 8. Model data awal
 
 - loket: id, kode (unik), nama, aktif
-  - Data awal: `DAFTAR` / `Loket Pendaftaran` dan `ADUAN` / `Loket Pengaduan`
+  - Data awal: `DAFTAR` / `Loket Pendaftaran`
 - antrean: id, loket_id (nullable), tanggal, nomor_urut, status (menunggu | dipanggil | selesai | dilewati), jumlah_panggil, waktu_antri, waktu_diambil, waktu_dipanggil, waktu_selesai
   - `loket_id` diisi saat nomor dipanggil dan dikosongkan saat nomor dikembalikan ke antrean.
   - Unik: (tanggal, nomor_urut)
@@ -120,8 +122,8 @@ Pendukung:
 - panggilan: id, antrean_id, loket_id, nomor_urut, jumlah_panggil, jenis (panggil | panggil_ulang), waktu
   - Log panggilan tidak menyimpan data identitas pasien.
   - Setiap panggilan/panggil ulang yang menghasilkan status dipanggil menulis satu baris.
-- users: id, name, email, password, peran (petugas | penerima | admin), loket_id (nullable)
-  - Petugas loket wajib memiliki loket_id; penerima dan admin tidak
+- users: id, name, email, password, peran (petugas | admin), loket_id (nullable)
+  - Petugas loket wajib memiliki loket_id; admin tidak
 - pengaturan: kunci, nilai, deskripsi
   - Kunci yang dipakai: batas_panggil_ulang
 
@@ -134,7 +136,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Layar display memperbarui diri tanpa interaksi (polling 2 sampai 3 detik pada versi awal; interval dapat diatur).
 - Antarmuka berbahasa Indonesia, sederhana, tombol besar, mudah dipakai petugas yang sibuk.
 - Halaman operator tidak boleh dapat diakses tanpa login dan wajib melalui HTTPS. Registrasi mandiri dinonaktifkan; akun dibuat oleh pengelola.
-- Tidak ada cetak nomor dan tidak ada kiosk. Nomor ditampilkan di layar petugas penerima tamu dan diberitahukan kepada pasien.
+- Tidak ada cetak nomor dan tidak ada kiosk. Nomor ditampilkan di layar petugas loket dan diberitahukan kepada pasien.
 - Zona waktu Asia/Jakarta; reset harian berdasarkan tanggal lokal.
 - Suara memakai file rekaman lokal yang disajikan sebagai aset statis; tidak bergantung pada layanan TTS eksternal.
 - Browser modern mensyaratkan interaksi pengguna sebelum audio diputar. Display menyediakan tombol Aktifkan Suara dan menyimpan preferensi di perangkat.
@@ -143,8 +145,8 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 
 ## 10. Pertanyaan terbuka
 
-1. Apakah dua loket (Pendaftaran dan Pengaduan) sudah final, atau akan ada loket tambahan?
-2. Apakah satu akun petugas penerima tamu cukup untuk seluruh jam operasional?
+1. Apakah satu akun petugas loket cukup untuk seluruh jam operasional?
+2. Apakah loket tambahan akan diperlukan di masa depan, dan klip suara loket baru akan disediakan saat itu?
 3. Apakah baris status terakhir tiap loket di layar display sudah sesuai kebutuhan ruang tunggu?
 4. Penyedia hosting, kepemilikan akun/domain, dan sumber anggaran biaya berulang?
 5. Apakah internet puskesmas stabil dan apakah ada koneksi cadangan?
@@ -155,13 +157,13 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 
 ## 11. Kriteria selesai (skenario uji)
 
-- Petugas penerima tamu menerbitkan tiga nomor pada hari yang sama: 001, 002, dan 003.
+- Petugas Loket Pendaftaran menerbitkan tiga nomor pada hari yang sama: 001, 002, dan 003.
 - Dua petugas menerbitkan nomor bersamaan: tidak ada nomor ganda.
 - Hari berganti: nomor kembali ke 001.
 - Nomor menunggu dipanggil sesuai FIFO global; nomor dilewati tidak ikut dipilih.
-- Petugas Loket Pendaftaran memanggil nomor berikutnya; layar menampilkan nomor dan Loket Pendaftaran, baris status diperbarui, dan suara mengumumkan nomor serta loket pendaftaran.
-- Petugas Loket Pengaduan memanggil nomor berikutnya; suara mengumumkan nomor serta loket pengaduan.
+- Petugas Loket Pendaftaran menerbitkan nomor, lalu memanggil nomor berikutnya; layar menampilkan nomor dan Loket Pendaftaran, baris status diperbarui, dan suara mengumumkan nomor serta loket pendaftaran.
 - Petugas loket tidak dapat mengelola panggilan yang dibuat loket lain, tetapi dapat memanggil nomor berikutnya dari antrean global.
+- Admin tidak dapat membuka halaman operator loket.
 - Nomor dipanggil ulang sampai batas: status berubah menjadi dilewati dan tidak ikut dipilih lagi. Panggil ulang yang menjadi dilewati tidak menghasilkan log suara.
 - Nomor dilewati dikembalikan petugas loket: status menjadi menunggu, `loket_id` kosong, dan nomor berada di belakang antrean global.
 - Dua panggilan cepat berturut-turut: display memutar keduanya secara berurutan.
@@ -179,3 +181,4 @@ v0.1 (2026-10-17): draf awal dari hasil wawancara Puskesmas Saronggi.
 v0.2 (2026-10-26): MJKN tidak mengambil nomor; antarmuka hanya menerbitkan non-MJKN dan prioritas MJKN tidak aktif sementara. Hosting publik dengan HTTPS disetujui karena puskesmas belum memiliki server lokal; registrasi mandiri dinonaktifkan. Display memakai interval polling yang dapat diatur.
 v0.3 (2026-10-31): lingkup dipersempit menjadi antrean loket pendaftaran saja. Poli, MJKN, dan prioritas dihapus karena ditangani SIMPUS. Tiga antrean terpisah (Loket A/B/C), nomor polos per loket, satu akun per loket, petugas penerima tamu menerbitkan nomor, tanpa cetak/kiosk, dan display satu panggilan besar dengan baris status per loket.
 v0.4 (2026-11-04): dua loket (Pendaftaran dan Pengaduan) dengan satu antrean global; loket ditentukan saat panggil; nomor global harian tiga digit; log panggilan untuk pengumuman yang andal; suara panggilan lokal di display.
+v0.5 (2026-11-09): lingkup disesuaikan dengan SOP Puskesmas Saronggi. Hanya satu Loket Pendaftaran; peran penerima tamu dan data awal ADUAN dihapus; petugas loket menerbitkan sekaligus memanggil; langkah identitas dan SIMPUS tetap di luar sistem.

@@ -26,7 +26,7 @@ class HalamanLoketTest extends TestCase
         parent::setUp();
 
         $this->loket = Loket::factory()->create(['kode' => 'DAFTAR', 'nama' => 'Loket Pendaftaran']);
-        $this->loketLain = Loket::factory()->create(['kode' => 'ADUAN', 'nama' => 'Loket Pengaduan']);
+        $this->loketLain = Loket::factory()->create(['kode' => 'LAIN', 'nama' => 'Loket Lain']);
         $this->petugas = User::factory()->petugas($this->loket)->create();
         $this->actingAs($this->petugas);
     }
@@ -61,26 +61,6 @@ class HalamanLoketTest extends TestCase
         $this->assertSame($this->loket->id, $pertama->loket_id);
         $this->assertSame(StatusAntrean::Menunggu, $kedua->status);
         $this->assertNull($kedua->loket_id);
-    }
-
-    public function test_dua_loket_memanggil_dari_antrean_global_yang_sama(): void
-    {
-        $pertama = Antrean::factory()->create([
-            'nomor_urut' => 1,
-            'waktu_antri' => now()->subMinutes(10),
-        ]);
-        $kedua = Antrean::factory()->create([
-            'nomor_urut' => 2,
-            'waktu_antri' => now()->subMinutes(5),
-        ]);
-
-        Volt::test('loket')->call('panggilBerikutnya');
-
-        $this->actingAs(User::factory()->petugas($this->loketLain)->create());
-        Volt::test('loket')->call('panggilBerikutnya');
-
-        $this->assertSame($this->loket->id, $pertama->fresh()->loket_id);
-        $this->assertSame($this->loketLain->id, $kedua->fresh()->loket_id);
     }
 
     public function test_panggil_ulang_menambah_jumlah_panggil(): void

@@ -33,11 +33,6 @@ new class extends Component
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                         Dasbor
                     </x-nav-link>
-                    @if (auth()->user()->adalahPenerima())
-                        <x-nav-link :href="route('penerima')" :active="request()->routeIs('penerima')" wire:navigate>
-                            Penerima Tamu
-                        </x-nav-link>
-                    @endif
                     @if (auth()->user()->adalahPetugas() && auth()->user()->loket)
                         <x-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
                             Loket {{ auth()->user()->loket->kode }}
@@ -46,6 +41,9 @@ new class extends Component
                     @if (auth()->user()->adalahAdmin())
                         <x-nav-link :href="route('kelola-loket')" :active="request()->routeIs('kelola-loket')" wire:navigate>
                             Kelola Loket
+                        </x-nav-link>
+                        <x-nav-link :href="route('riwayat')" :active="request()->routeIs('riwayat')" wire:navigate>
+                            Riwayat
                         </x-nav-link>
                     @endif
                     <x-nav-link :href="route('display')" target="_blank">
@@ -102,11 +100,6 @@ new class extends Component
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" wire:navigate>
                 Dasbor
             </x-responsive-nav-link>
-            @if (auth()->user()->adalahPenerima())
-                <x-responsive-nav-link :href="route('penerima')" :active="request()->routeIs('penerima')" wire:navigate>
-                    Penerima Tamu
-                </x-responsive-nav-link>
-            @endif
             @if (auth()->user()->adalahPetugas() && auth()->user()->loket)
                 <x-responsive-nav-link :href="route('loket')" :active="request()->routeIs('loket')" wire:navigate>
                     Loket {{ auth()->user()->loket->kode }}
@@ -115,6 +108,9 @@ new class extends Component
             @if (auth()->user()->adalahAdmin())
                 <x-responsive-nav-link :href="route('kelola-loket')" :active="request()->routeIs('kelola-loket')" wire:navigate>
                     Kelola Loket
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('riwayat')" :active="request()->routeIs('riwayat')" wire:navigate>
+                    Riwayat
                 </x-responsive-nav-link>
             @endif
             <x-responsive-nav-link :href="route('display')" target="_blank">

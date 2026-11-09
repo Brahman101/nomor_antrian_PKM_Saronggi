@@ -1,9 +1,10 @@
 <?php
 
-namespace Tests\Feature\Penerima;
+namespace Tests\Feature\Loket;
 
 use App\Enums\StatusAntrean;
 use App\Models\Antrean;
+use App\Models\Loket;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Volt\Volt;
@@ -13,16 +14,22 @@ class TerbitkanNomorTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function penerima(): User
+    private function petugas(bool $loketAktif = true): User
     {
-        return User::factory()->penerima()->create();
+        $loket = Loket::factory()->create([
+            'kode' => 'DAFTAR',
+            'nama' => 'Loket Pendaftaran',
+            'aktif' => $loketAktif,
+        ]);
+
+        return User::factory()->petugas($loket)->create();
     }
 
-    public function test_penerima_dapat_menerbitkan_nomor(): void
+    public function test_petugas_dapat_menerbitkan_nomor(): void
     {
-        $this->actingAs($this->penerima());
+        $this->actingAs($this->petugas());
 
-        $komponen = Volt::test('penerima')
+        $komponen = Volt::test('loket')
             ->call('terbitkan')
             ->assertHasNoErrors();
 
@@ -42,9 +49,9 @@ class TerbitkanNomorTest extends TestCase
 
     public function test_nomor_baru_tampil_setelah_diterbitkan(): void
     {
-        $this->actingAs($this->penerima());
+        $this->actingAs($this->petugas());
 
-        Volt::test('penerima')
+        Volt::test('loket')
             ->call('terbitkan')
             ->assertSee('Nomor Baru')
             ->assertSee('001')
@@ -53,9 +60,9 @@ class TerbitkanNomorTest extends TestCase
 
     public function test_penomoran_global_berurutan(): void
     {
-        $this->actingAs($this->penerima());
+        $this->actingAs($this->petugas());
 
-        $komponen = Volt::test('penerima');
+        $komponen = Volt::test('loket');
         $komponen->call('terbitkan');
         $komponen->call('terbitkan');
         $komponen->call('terbitkan');
@@ -74,26 +81,26 @@ class TerbitkanNomorTest extends TestCase
             'nomor_urut' => 99,
         ]);
 
-        $this->actingAs($this->penerima());
+        $this->actingAs($this->petugas());
 
-        Volt::test('penerima')
-            ->assertSeeHtml('Menunggu: <strong class="text-gray-900">2</strong>');
+        Volt::test('loket')
+            ->assertSeeHtml('Menunggu (global): <strong class="text-gray-900">2</strong>');
     }
 
     public function test_halaman_tidak_meminta_pilih_loket(): void
     {
-        $this->actingAs($this->penerima());
+        $this->actingAs($this->petugas());
 
-        Volt::test('penerima')
-            ->assertSee('Nomor berlaku untuk seluruh loket.')
-            ->assertDontSee('Pilih loket tujuan pasien.');
+        Volt::test('loket')
+            ->assertSee('Terbitkan Nomor')
+            ->assertDontSee('Pilih loket');
     }
 
-    public function test_penerima_dapat_menerbitkan_tanpa_loket_aktif(): void
+    public function test_petugas_dapat_menerbitkan_tanpa_loket_aktif(): void
     {
-        $this->actingAs($this->penerima());
+        $this->actingAs($this->petugas(loketAktif: false));
 
-        Volt::test('penerima')
+        Volt::test('loket')
             ->call('terbitkan')
             ->assertHasNoErrors();
 

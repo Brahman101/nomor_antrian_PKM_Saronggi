@@ -49,7 +49,7 @@ class PanggilanSuaraTest extends TestCase
     public function test_dua_panggilan_cepat_dikirim_berurutan(): void
     {
         $komponen = Volt::test('display');
-        $loket = Loket::factory()->create(['kode' => 'ADUAN']);
+        $loket = Loket::factory()->create(['kode' => 'DAFTAR']);
         $pertama = Antrean::factory()->create([
             'nomor_urut' => 1,
             'waktu_antri' => now()->subMinute(),

@@ -9,6 +9,8 @@ use Livewire\Volt\Component;
 
 new #[Layout('layouts.app')] class extends Component
 {
+    public ?Antrean $nomorBaru = null;
+
     public function with(): array
     {
         $loket = $this->loket();
@@ -21,6 +23,11 @@ new #[Layout('layouts.app')] class extends Component
             'dilewati' => $service->dilewatiHariIni($loket),
             'jumlahMenunggu' => $service->jumlahMenunggu(),
         ];
+    }
+
+    public function terbitkan(AntreanService $service): void
+    {
+        $this->nomorBaru = $service->terbitkanNomor();
     }
 
     public function panggilBerikutnya(AntreanService $service): void
@@ -154,14 +161,33 @@ new #[Layout('layouts.app')] class extends Component
         @endif
 
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-            <div class="p-6 flex flex-wrap items-center justify-between gap-4">
+            <div class="p-6 grid gap-6 md:grid-cols-2 md:items-center">
                 <div>
                     <p class="text-sm text-gray-500">Loket</p>
                     <h3 class="text-2xl font-semibold text-gray-900">{{ $loket->nama }}</h3>
+                    <p class="text-sm text-gray-700 mt-2">
+                        Menunggu (global): <strong class="text-gray-900">{{ $jumlahMenunggu }}</strong>
+                    </p>
                 </div>
-                <p class="text-sm text-gray-700">
-                    Menunggu (global): <strong class="text-gray-900">{{ $jumlahMenunggu }}</strong>
-                </p>
+
+                <div class="space-y-3">
+                    @if ($nomorBaru)
+                        <div class="rounded-lg bg-indigo-700 text-white p-4 text-center">
+                            <p class="text-sm uppercase tracking-widest text-indigo-200">Nomor Baru</p>
+                            <p class="text-5xl font-black leading-none">{{ $nomorBaru->nomorTampil() }}</p>
+                            <p class="text-sm text-indigo-200 mt-2">Berikan nomor ini kepada pasien.</p>
+                        </div>
+                    @endif
+
+                    <x-primary-button
+                        type="button"
+                        wire:click="terbitkan"
+                        wire:loading.attr="disabled"
+                        class="w-full justify-center py-3 text-lg"
+                    >
+                        Terbitkan Nomor
+                    </x-primary-button>
+                </div>
             </div>
         </div>
 

@@ -26,18 +26,6 @@ class SuaraAntreanTest extends TestCase
         ], $naskah);
     }
 
-    public function test_naskah_memakai_suara_loket_pengaduan(): void
-    {
-        $loket = Loket::factory()->make(['kode' => 'ADUAN']);
-
-        $naskah = app(SuaraAntrean::class)->naskah(12, $loket);
-
-        $this->assertSame(asset('suara/angka/0.mp3'), $naskah[1]);
-        $this->assertSame(asset('suara/angka/1.mp3'), $naskah[2]);
-        $this->assertSame(asset('suara/angka/2.mp3'), $naskah[3]);
-        $this->assertSame(asset('suara/kata/pengaduan.mp3'), $naskah[6]);
-    }
-
     public function test_semua_berkas_suara_wajib_tersedia(): void
     {
         $berkas = [
@@ -55,7 +43,6 @@ class SuaraAntreanTest extends TestCase
             'frasa/silahkan-menuju.mp3',
             'kata/loket.mp3',
             'kata/pendaftaran.mp3',
-            'kata/pengaduan.mp3',
         ];
 
         foreach ($berkas as $path) {

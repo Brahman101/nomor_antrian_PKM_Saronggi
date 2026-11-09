@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\EksporRiwayatController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -17,9 +18,13 @@ Volt::route('kelola-loket', 'kelola-loket')
     ->middleware(['auth', 'verified', 'peran:admin'])
     ->name('kelola-loket');
 
-Volt::route('penerima', 'penerima')
-    ->middleware(['auth', 'verified', 'peran:penerima'])
-    ->name('penerima');
+Volt::route('riwayat', 'riwayat')
+    ->middleware(['auth', 'verified', 'peran:admin'])
+    ->name('riwayat');
+
+Route::get('riwayat/ekspor', EksporRiwayatController::class)
+    ->middleware(['auth', 'verified', 'peran:admin'])
+    ->name('riwayat.ekspor');
 
 Volt::route('loket', 'loket')
     ->middleware(['auth', 'verified', 'peran:petugas'])

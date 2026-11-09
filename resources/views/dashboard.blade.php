@@ -17,16 +17,6 @@
                 </div>
             </div>
 
-            @if (auth()->user()->adalahPenerima())
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <a href="{{ route('penerima') }}" wire:navigate class="text-indigo-600 hover:underline font-medium">
-                            Penerima Tamu
-                        </a>
-                    </div>
-                </div>
-            @endif
-
             @if (auth()->user()->adalahPetugas() && auth()->user()->loket)
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6">
@@ -42,6 +32,14 @@
                     <div class="p-6">
                         <a href="{{ route('kelola-loket') }}" wire:navigate class="text-indigo-600 hover:underline font-medium">
                             Kelola Loket
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6">
+                        <a href="{{ route('riwayat') }}" wire:navigate class="text-indigo-600 hover:underline font-medium">
+                            Riwayat Antrean
                         </a>
                     </div>
                 </div>
