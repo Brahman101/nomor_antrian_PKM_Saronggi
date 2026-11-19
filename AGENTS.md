@@ -52,7 +52,7 @@ Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset,
 - Satu akun petugas hanya terhubung ke satu loket. Petugas loket menerbitkan nomor dan memanggil dari antrean global, tetapi hanya boleh mengelola panggilan yang dibuatnya. Admin tidak mengoperasikan antrean.
 - Log panggilan dibuat dalam transaksi yang sama dengan perubahan status antrean. Jangan menulis log untuk panggil ulang yang berubah menjadi dilewati.
 - Display hanya memutar log panggilan baru. Jangan memutar ulang panggilan lama saat display dibuka atau dimuat ulang.
-- Layar display menampilkan satu panggilan besar (nomor + loket) dan baris kecil status terakhir tiap loket. Suara hanya diputar di display.
+- Layar display menampilkan satu panggilan besar (nomor + loket) dan nomor selanjutnya bila ada antrean menunggu. Suara hanya diputar di display.
 - Nama tabel dan kolom mengikuti PRD bagian 8. Antarmuka berbahasa Indonesia.
 - Zona waktu Asia/Jakarta; reset harian berdasarkan tanggal lokal.
 - Gunakan komponen dan konvensi bawaan Laravel; hindari paket tambahan kecuali benar-benar perlu, dan sebutkan alasannya.

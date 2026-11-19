@@ -22,7 +22,8 @@ new #[Layout('layouts.display')] class extends Component
 
         return [
             'panggilan' => $service->sedangDipanggil(),
-            'statusLoket' => $service->sedangDipanggilPerLoket(),
+            'berikutnya' => $service->nomorBerikutnya(),
+            'info' => config('antrean.info_display'),
             'pollDetik' => max(1, (int) config('antrean.poll_detik')),
         ];
     }
@@ -76,42 +77,69 @@ new #[Layout('layouts.display')] class extends Component
     data-jeda-klip-ms="{{ (int) config('antrean.suara.jeda_klip_ms', 40) }}"
     data-jeda-angka-ms="{{ (int) config('antrean.suara.jeda_angka_ms', 0) }}"
     data-jeda-panggilan-ms="{{ (int) config('antrean.suara.jeda_panggilan_ms', 700) }}"
-    class="min-h-screen flex flex-col bg-gray-950 text-white"
+    class="flex h-screen w-screen flex-col overflow-hidden bg-white text-gray-900"
 >
     <div wire:offline class="bg-red-700 text-white text-center py-2 text-sm font-semibold">
         Koneksi terputus. Mencoba menyambung kembali...
     </div>
 
-    <button
-        id="tombol-suara"
-        type="button"
-        wire:ignore
-        aria-pressed="false"
-        class="fixed right-6 top-6 z-20 rounded-lg bg-indigo-600 px-6 py-3 text-lg font-semibold text-white shadow-lg transition hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-400"
-    >
-        Aktifkan Suara
-    </button>
+    <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[3fr_2fr]">
+        <section class="relative flex flex-col items-center justify-center border-b border-gray-200 px-8 py-10 text-center lg:border-b-0 lg:border-r">
+            <button
+                id="tombol-suara"
+                type="button"
+                wire:ignore
+                aria-pressed="false"
+                class="absolute right-6 top-6 z-20 rounded-lg bg-indigo-700 px-5 py-2 text-base font-semibold text-white shadow-lg transition hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-300"
+            >
+                Aktifkan Suara
+            </button>
 
-    <main class="flex-1 flex flex-col items-center justify-center px-8 text-center">
-        @if ($panggilan)
-            <p class="text-2xl uppercase tracking-[0.3em] text-gray-400">Sedang Dipanggil</p>
-            <p class="text-[12rem] font-black leading-none text-white">{{ $panggilan->nomorTampil() }}</p>
-            <p class="text-6xl font-bold text-indigo-300">{{ $panggilan->loket?->nama ?? '—' }}</p>
-        @else
-            <p class="text-5xl font-semibold text-gray-400">Belum ada panggilan hari ini</p>
-        @endif
-    </main>
+            @if ($panggilan)
+                <p class="text-xl font-bold uppercase tracking-[0.35em] text-indigo-700 sm:text-2xl">Sedang Dipanggil</p>
+                <p class="mt-4 text-[clamp(7rem,18vw,15rem)] font-black leading-none text-indigo-700">{{ $panggilan->nomorTampil() }}</p>
+                <p class="mt-4 text-3xl font-bold text-gray-900 sm:text-4xl">{{ $panggilan->loket?->nama ?? '—' }}</p>
+            @else
+                <p class="text-4xl font-semibold text-gray-400 sm:text-5xl">Belum ada panggilan hari ini</p>
+            @endif
 
-    <footer class="bg-gray-900 border-t border-gray-800 px-8 py-6">
-        <div class="grid gap-4 sm:grid-cols-3">
-            @forelse ($statusLoket as $baris)
-                <div class="rounded-lg bg-gray-800 px-6 py-4 text-center">
-                    <p class="text-sm uppercase tracking-widest text-gray-400">{{ $baris['loket']->nama }}</p>
-                    <p class="text-4xl font-bold text-white">{{ $baris['antrean']?->nomorTampil() ?? '—' }}</p>
+            @if ($berikutnya)
+                <div class="mt-10 w-full max-w-xl rounded-2xl bg-indigo-50 px-6 py-5">
+                    <p class="text-sm font-bold uppercase tracking-[0.25em] text-indigo-700 sm:text-base">Nomor Selanjutnya</p>
+                    <p class="mt-2 text-6xl font-black leading-none text-indigo-700 sm:text-7xl">{{ $berikutnya->nomorTampil() }}</p>
                 </div>
-            @empty
-                <p class="text-center text-gray-500 sm:col-span-3">Belum ada loket aktif.</p>
-            @endforelse
-        </div>
-    </footer>
+            @endif
+        </section>
+
+        <aside class="min-h-0 overflow-hidden bg-gray-50 px-6 py-6 sm:px-8">
+            <div class="mx-auto flex h-full max-w-3xl flex-col justify-center gap-2 sm:gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-gray-900 sm:text-2xl">{{ $info['judul'] }}</h2>
+                    <p class="mt-0.5 text-xs text-gray-500 sm:text-sm">{{ $info['subjudul'] }}</p>
+                </div>
+
+                <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                    <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['cara_judul'] }}</h3>
+                    <ol class="mt-2 space-y-1">
+                        @foreach ($info['cara'] as $langkah)
+                            <li class="flex gap-2 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">
+                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-xs font-bold text-white">{{ $loop->iteration }}</span>
+                                <span>{{ $langkah }}</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+
+                <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                    <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['umum_judul'] }}</h3>
+                    <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['umum'] }}</p>
+                </section>
+
+                <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                    <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['mobile_jkn_judul'] }}</h3>
+                    <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['mobile_jkn'] }}</p>
+                </section>
+            </div>
+        </aside>
+    </div>
 </div>

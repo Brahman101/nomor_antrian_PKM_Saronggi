@@ -23,6 +23,23 @@ return [
 
     'poll_detik' => (int) env('ANTREAN_POLL_DETIK', 3),
 
+    'info_display' => [
+        'judul' => 'Informasi Antrean',
+        'subjudul' => 'Puskesmas Saronggi',
+        'cara_judul' => 'Cara Mengambil Nomor',
+        'cara' => [
+            'Ambil nomor di loket pendaftaran.',
+            'Nomor berurutan dan tampil di layar ini.',
+            'Dengarkan panggilan nomor dan nama loket.',
+            'Jika nomor Anda dipanggil, segera ke loket.',
+            'Berhalangan? Beri tahu petugas agar antrean diatur.',
+        ],
+        'umum_judul' => 'Pasien Umum',
+        'umum' => 'Pasien umum mengambil nomor di loket pendaftaran. Ikuti arahan petugas.',
+        'mobile_jkn_judul' => 'Mobile JKN',
+        'mobile_jkn' => 'Mobile JKN adalah aplikasi resmi BPJS Kesehatan untuk layanan administrasi dan kesehatan. Pengambilan nomor tetap di loket pendaftaran. Butuh bantuan? Tanyakan ke petugas.',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Suara Display

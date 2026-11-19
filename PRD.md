@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.5 (9 November 2026)
+Status: Draf v0.6 (12 November 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -86,7 +86,7 @@ Inti (wajib):
 - F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit dan jumlah antrean menunggu global; tidak ada pilihan loket
 - F4. Tampilan petugas loket: panggil berikutnya dari antrean global, panggil ulang, lewati, selesai; hanya untuk panggilan yang dibuat oleh loket tersebut
 - F5. Daftar nomor dilewati loket pemanggil dengan tombol kembalikan ke antrean global
-- F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah baris kecil status terakhir tiap loket; nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter
+- F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah nomor selanjutnya bila ada antrean menunggu; nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Panel informasi umum statis (cara mengambil nomor, pasien umum, dan Mobile JKN) tampil di samping nomor; teksnya bukan data pasien, klasifikasi layanan, prioritas, atau integrasi MJKN.
 - F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai) dan ekspor CSV untuk admin
 - F8. Suara panggilan lokal di display: nomor dan Loket Pendaftaran, diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
 
@@ -147,13 +147,12 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 
 1. Apakah satu akun petugas loket cukup untuk seluruh jam operasional?
 2. Apakah loket tambahan akan diperlukan di masa depan, dan klip suara loket baru akan disediakan saat itu?
-3. Apakah baris status terakhir tiap loket di layar display sudah sesuai kebutuhan ruang tunggu?
-4. Penyedia hosting, kepemilikan akun/domain, dan sumber anggaran biaya berulang?
-5. Apakah internet puskesmas stabil dan apakah ada koneksi cadangan?
-6. Apakah admin memerlukan UI manajemen akun, atau command sudah cukup?
-7. Apakah nanti diperlukan cetak nomor atau kiosk mandiri? Untuk sekarang tidak termasuk.
-8. Berapa lama log panggilan disimpan, dan apakah perlu pemangkasan otomatis?
-9. Apakah batas backlog suara (default 10 menit atau 20 panggilan) sudah sesuai?
+3. Penyedia hosting, kepemilikan akun/domain, dan sumber anggaran biaya berulang?
+4. Apakah internet puskesmas stabil dan apakah ada koneksi cadangan?
+5. Apakah admin memerlukan UI manajemen akun, atau command sudah cukup?
+6. Apakah nanti diperlukan cetak nomor atau kiosk mandiri? Untuk sekarang tidak termasuk.
+7. Berapa lama log panggilan disimpan, dan apakah perlu pemangkasan otomatis?
+8. Apakah batas backlog suara (default 10 menit atau 20 panggilan) sudah sesuai?
 
 ## 11. Kriteria selesai (skenario uji)
 
@@ -161,7 +160,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Dua petugas menerbitkan nomor bersamaan: tidak ada nomor ganda.
 - Hari berganti: nomor kembali ke 001.
 - Nomor menunggu dipanggil sesuai FIFO global; nomor dilewati tidak ikut dipilih.
-- Petugas Loket Pendaftaran menerbitkan nomor, lalu memanggil nomor berikutnya; layar menampilkan nomor dan Loket Pendaftaran, baris status diperbarui, dan suara mengumumkan nomor serta loket pendaftaran.
+- Petugas Loket Pendaftaran menerbitkan nomor, lalu memanggil nomor berikutnya; layar menampilkan nomor dan Loket Pendaftaran, nomor selanjutnya diperbarui bila ada antrean menunggu, dan suara mengumumkan nomor serta loket pendaftaran.
 - Petugas loket tidak dapat mengelola panggilan yang dibuat loket lain, tetapi dapat memanggil nomor berikutnya dari antrean global.
 - Admin tidak dapat membuka halaman operator loket.
 - Nomor dipanggil ulang sampai batas: status berubah menjadi dilewati dan tidak ikut dipilih lagi. Panggil ulang yang menjadi dilewati tidak menghasilkan log suara.
@@ -182,3 +181,4 @@ v0.2 (2026-10-26): MJKN tidak mengambil nomor; antarmuka hanya menerbitkan non-M
 v0.3 (2026-10-31): lingkup dipersempit menjadi antrean loket pendaftaran saja. Poli, MJKN, dan prioritas dihapus karena ditangani SIMPUS. Tiga antrean terpisah (Loket A/B/C), nomor polos per loket, satu akun per loket, petugas penerima tamu menerbitkan nomor, tanpa cetak/kiosk, dan display satu panggilan besar dengan baris status per loket.
 v0.4 (2026-11-04): dua loket (Pendaftaran dan Pengaduan) dengan satu antrean global; loket ditentukan saat panggil; nomor global harian tiga digit; log panggilan untuk pengumuman yang andal; suara panggilan lokal di display.
 v0.5 (2026-11-09): lingkup disesuaikan dengan SOP Puskesmas Saronggi. Hanya satu Loket Pendaftaran; peran penerima tamu dan data awal ADUAN dihapus; petugas loket menerbitkan sekaligus memanggil; langkah identitas dan SIMPUS tetap di luar sistem.
+v0.6 (2026-11-12): baris status terakhir tiap loket di display diganti nomor selanjutnya. Nomor diambil dari antrean global berstatus menunggu dan bagian tersebut tidak ditampilkan bila tidak ada antrean menunggu.

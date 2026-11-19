@@ -168,7 +168,7 @@ class AntreanService
     }
 
     /**
-     * Panggilan terakhir tiap loket aktif untuk baris status di layar.
+     * Panggilan terakhir tiap loket aktif.
      *
      * @return Collection<int, array{loket: Loket, antrean: ?Antrean}>
      */
