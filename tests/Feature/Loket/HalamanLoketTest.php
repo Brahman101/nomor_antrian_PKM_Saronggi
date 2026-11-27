@@ -36,18 +36,19 @@ class HalamanLoketTest extends TestCase
         $this->get('/loket')
             ->assertOk()
             ->assertSee('Loket Pendaftaran')
-            ->assertSee('Antrean Global Berikutnya');
+            ->assertSee('Antrean Loket Berikutnya');
     }
 
-    public function test_panggil_berikutnya_mengambil_dari_antrean_global(): void
+    public function test_panggil_berikutnya_mengambil_dari_antrean_loket_sendiri(): void
     {
-        $pertama = Antrean::factory()->create([
+        $pertama = Antrean::factory()->diterbitkanOleh($this->loket)->create([
             'nomor_urut' => 1,
-            'waktu_antri' => now()->subMinutes(10),
         ]);
-        $kedua = Antrean::factory()->create([
+        $kedua = Antrean::factory()->diterbitkanOleh($this->loket)->create([
             'nomor_urut' => 2,
-            'waktu_antri' => now()->subMinutes(5),
+        ]);
+        $milikLain = Antrean::factory()->diterbitkanOleh($this->loketLain)->create([
+            'nomor_urut' => 3,
         ]);
 
         Volt::test('loket')
@@ -56,16 +57,19 @@ class HalamanLoketTest extends TestCase
 
         $pertama->refresh();
         $kedua->refresh();
+        $milikLain->refresh();
 
         $this->assertSame(StatusAntrean::Dipanggil, $pertama->status);
         $this->assertSame($this->loket->id, $pertama->loket_id);
         $this->assertSame(StatusAntrean::Menunggu, $kedua->status);
         $this->assertNull($kedua->loket_id);
+        $this->assertSame(StatusAntrean::Menunggu, $milikLain->status);
+        $this->assertNull($milikLain->loket_id);
     }
 
     public function test_panggil_ulang_menambah_jumlah_panggil(): void
     {
-        $antrean = Antrean::factory()->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create([
+        $antrean = Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create([
             'jumlah_panggil' => 1,
         ]);
 
@@ -81,7 +85,7 @@ class HalamanLoketTest extends TestCase
 
     public function test_panggil_ulang_melewati_batas_menjadi_dilewati(): void
     {
-        $antrean = Antrean::factory()->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create([
+        $antrean = Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create([
             'jumlah_panggil' => 2,
         ]);
 
@@ -95,7 +99,7 @@ class HalamanLoketTest extends TestCase
 
     public function test_lewati_mengubah_status_menjadi_dilewati(): void
     {
-        $antrean = Antrean::factory()->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create();
+        $antrean = Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create();
 
         Volt::test('loket')
             ->call('lewati', $antrean->id)
@@ -106,7 +110,7 @@ class HalamanLoketTest extends TestCase
 
     public function test_selesaikan_mengubah_status_menjadi_selesai(): void
     {
-        $antrean = Antrean::factory()->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create();
+        $antrean = Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create();
 
         Volt::test('loket')
             ->call('selesaikan', $antrean->id)
@@ -115,15 +119,13 @@ class HalamanLoketTest extends TestCase
         $this->assertSame(StatusAntrean::Selesai, $antrean->fresh()->status);
     }
 
-    public function test_kembalikan_menempatkan_antrean_kembali_ke_antrean_global(): void
+    public function test_kembalikan_menempatkan_antrean_kembali_ke_loket_penerbit(): void
     {
-        $dilewati = Antrean::factory()->untukLoket($this->loket)->berstatus(StatusAntrean::Dilewati)->create([
+        $dilewati = Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loket)->berstatus(StatusAntrean::Dilewati)->create([
             'nomor_urut' => 1,
-            'waktu_antri' => now()->subMinutes(10),
         ]);
-        $menunggu = Antrean::factory()->create([
+        $menunggu = Antrean::factory()->diterbitkanOleh($this->loket)->create([
             'nomor_urut' => 2,
-            'waktu_antri' => now()->subMinutes(5),
         ]);
 
         Volt::test('loket')
@@ -134,17 +136,16 @@ class HalamanLoketTest extends TestCase
 
         $this->assertSame(StatusAntrean::Menunggu, $dilewati->status);
         $this->assertNull($dilewati->loket_id);
+        $this->assertTrue(app(AntreanService::class)->nomorBerikutnya($this->loket)->is($dilewati));
 
-        $this->assertTrue(app(AntreanService::class)->nomorBerikutnya()->is($menunggu));
+        $dilewati->update(['status' => StatusAntrean::Selesai]);
 
-        $menunggu->update(['status' => StatusAntrean::Selesai]);
-
-        $this->assertTrue(app(AntreanService::class)->nomorBerikutnya()->is($dilewati));
+        $this->assertTrue(app(AntreanService::class)->nomorBerikutnya($this->loket)->is($menunggu));
     }
 
     public function test_petugas_tidak_dapat_mengelola_panggilan_loket_lain(): void
     {
-        $antreanLain = Antrean::factory()->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dipanggil)->create([
+        $antreanLain = Antrean::factory()->diterbitkanOleh($this->loketLain)->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dipanggil)->create([
             'nomor_urut' => 1,
             'jumlah_panggil' => 1,
         ]);
@@ -165,7 +166,7 @@ class HalamanLoketTest extends TestCase
 
     public function test_petugas_tidak_dapat_mengembalikan_antrean_dilewati_loket_lain(): void
     {
-        $dilewatiLain = Antrean::factory()->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dilewati)->create();
+        $dilewatiLain = Antrean::factory()->diterbitkanOleh($this->loketLain)->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dilewati)->create();
 
         Volt::test('loket')
             ->call('kembalikan', $dilewatiLain->id)
@@ -183,34 +184,59 @@ class HalamanLoketTest extends TestCase
         $this->assertDatabaseCount('antrean', 0);
     }
 
-    public function test_menampilkan_jumlah_menunggu_global(): void
+    public function test_menampilkan_jumlah_menunggu_loket_sendiri(): void
     {
-        Antrean::factory()->create(['nomor_urut' => 10]);
-        Antrean::factory()->create(['nomor_urut' => 11]);
-        Antrean::factory()->create([
-            'nomor_urut' => 12,
-            'loket_id' => $this->loketLain->id,
-        ]);
-        Antrean::factory()->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dipanggil)->create([
+        Antrean::factory()->diterbitkanOleh($this->loket)->create(['nomor_urut' => 10]);
+        Antrean::factory()->diterbitkanOleh($this->loket)->create(['nomor_urut' => 11]);
+        Antrean::factory()->diterbitkanOleh($this->loketLain)->create(['nomor_urut' => 12]);
+        Antrean::factory()->diterbitkanOleh($this->loketLain)->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dipanggil)->create([
             'nomor_urut' => 13,
         ]);
-        Antrean::factory()->create([
+        Antrean::factory()->diterbitkanOleh($this->loket)->create([
             'tanggal' => now()->subDay()->toDateString(),
             'nomor_urut' => 14,
         ]);
 
         Volt::test('loket')
-            ->assertSeeHtml('Menunggu (global): <strong class="text-gray-900">3</strong>');
+            ->assertSeeHtml('Menunggu (Loket Pendaftaran): <strong class="text-gray-900">2</strong>');
     }
 
     public function test_menampilkan_nomor_tiga_digit(): void
     {
-        Antrean::factory()->create([
+        Antrean::factory()->diterbitkanOleh($this->loket)->create([
             'nomor_urut' => 7,
             'waktu_antri' => now()->subMinutes(5),
         ]);
 
         Volt::test('loket')
             ->assertSee('007');
+    }
+
+    public function test_monitoring_menampilkan_antrean_hari_ini_secara_read_only(): void
+    {
+        Antrean::factory()->diterbitkanOleh($this->loketLain)->create([
+            'nomor_urut' => 1,
+            'waktu_antri' => now()->setTime(8, 5),
+        ]);
+        Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dipanggil)->create([
+            'nomor_urut' => 2,
+            'waktu_antri' => now()->setTime(8, 10),
+        ]);
+        Antrean::factory()->diterbitkanOleh($this->loket)->create([
+            'tanggal' => now()->subDay()->toDateString(),
+            'nomor_urut' => 3,
+        ]);
+
+        $this->get('/loket')
+            ->assertOk()
+            ->assertSee('Monitoring Antrean Hari Ini')
+            ->assertSee('Hanya pantauan. Tidak ada tindakan lintas loket.')
+            ->assertSee('Loket Penerbit')
+            ->assertSee('Loket Pemanggil')
+            ->assertSee('001')
+            ->assertSee('002')
+            ->assertSee('menunggu')
+            ->assertSee('dipanggil')
+            ->assertDontSee('003');
     }
 }

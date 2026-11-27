@@ -22,7 +22,7 @@ new #[Layout('layouts.display')] class extends Component
 
         return [
             'panggilan' => $service->sedangDipanggil(),
-            'berikutnya' => $service->nomorBerikutnya(),
+            'kartu' => $service->nomorMenungguPerLoket(),
             'info' => config('antrean.info_display'),
             'pollDetik' => max(1, (int) config('antrean.poll_detik')),
         ];
@@ -85,15 +85,24 @@ new #[Layout('layouts.display')] class extends Component
 
     <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[3fr_2fr]">
         <section class="relative flex flex-col items-center justify-center border-b border-gray-200 px-8 py-10 text-center lg:border-b-0 lg:border-r">
-            <button
-                id="tombol-suara"
-                type="button"
-                wire:ignore
-                aria-pressed="false"
-                class="absolute right-6 top-6 z-20 rounded-lg bg-indigo-700 px-5 py-2 text-base font-semibold text-white shadow-lg transition hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-300"
-            >
-                Aktifkan Suara
-            </button>
+            <div class="absolute right-6 top-6 z-20 flex flex-col items-end gap-1">
+                <button
+                    id="tombol-suara"
+                    type="button"
+                    wire:ignore
+                    aria-pressed="false"
+                    class="rounded-lg bg-indigo-700 px-5 py-2 text-base font-semibold text-white shadow-lg transition hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-300"
+                >
+                    Aktifkan Suara
+                </button>
+                <p
+                    id="petunjuk-suara"
+                    wire:ignore
+                    class="rounded bg-white/85 px-2 py-1 text-xs font-semibold text-gray-700"
+                >
+                    Klik sekali untuk mengaktifkan suara.
+                </p>
+            </div>
 
             @if ($panggilan)
                 <p class="text-xl font-bold uppercase tracking-[0.35em] text-indigo-700 sm:text-2xl">Sedang Dipanggil</p>
@@ -103,12 +112,21 @@ new #[Layout('layouts.display')] class extends Component
                 <p class="text-4xl font-semibold text-gray-400 sm:text-5xl">Belum ada panggilan hari ini</p>
             @endif
 
-            @if ($berikutnya)
-                <div class="mt-10 w-full max-w-xl rounded-2xl bg-indigo-50 px-6 py-5">
-                    <p class="text-sm font-bold uppercase tracking-[0.25em] text-indigo-700 sm:text-base">Nomor Selanjutnya</p>
-                    <p class="mt-2 text-6xl font-black leading-none text-indigo-700 sm:text-7xl">{{ $berikutnya->nomorTampil() }}</p>
+            <div class="mt-8 w-full max-w-4xl">
+                <p class="text-sm font-bold uppercase tracking-[0.25em] text-indigo-700 sm:text-base">Nomor Selanjutnya</p>
+                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    @foreach ($kartu as $baris)
+                        <div class="rounded-2xl bg-indigo-50 px-5 py-4 text-center ring-1 ring-indigo-100">
+                            <p class="text-sm font-semibold text-gray-700 sm:text-base">{{ $baris['loket']->nama }}</p>
+                            @if ($baris['antrean'])
+                                <p class="mt-2 text-5xl font-black leading-none text-indigo-700 sm:text-6xl">{{ $baris['antrean']->nomorTampil() }}</p>
+                            @else
+                                <p class="mt-2 text-xl font-semibold text-gray-500 sm:text-2xl">Tidak ada antrean</p>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
-            @endif
+            </div>
         </section>
 
         <aside class="min-h-0 overflow-hidden bg-gray-50 px-6 py-6 sm:px-8">

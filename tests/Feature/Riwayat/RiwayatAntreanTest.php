@@ -16,10 +16,12 @@ class RiwayatAntreanTest extends TestCase
     public function test_admin_dapat_melihat_riwayat_antrean(): void
     {
         $loket = Loket::factory()->create(['kode' => 'DAFTAR', 'nama' => 'Loket Pendaftaran']);
+        $penerbit = Loket::factory()->create(['kode' => 'DAFTAR2', 'nama' => 'Loket Penerbit Rahasia']);
 
         Antrean::factory()->untukLoket($loket)->berstatus(StatusAntrean::Selesai)->create([
             'tanggal' => '2026-11-09',
             'nomor_urut' => 7,
+            'diterbitkan_oleh_loket_id' => $penerbit->id,
             'waktu_diambil' => '2026-11-09 08:15:00',
             'waktu_dipanggil' => '2026-11-09 08:20:00',
             'waktu_selesai' => '2026-11-09 08:25:00',
@@ -38,7 +40,9 @@ class RiwayatAntreanTest extends TestCase
             ->assertSee('08:15:00')
             ->assertSee('08:20:00')
             ->assertSee('08:25:00')
-            ->assertSee(route('riwayat.ekspor'));
+            ->assertSee(route('riwayat.ekspor'))
+            ->assertDontSee('Diterbitkan di')
+            ->assertDontSee('Loket Penerbit Rahasia');
     }
 
     public function test_riwayat_kosong_menampilkan_pesan(): void

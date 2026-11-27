@@ -18,9 +18,14 @@ class DataAwalSeeder extends Seeder
             ],
         );
 
-        Loket::firstOrCreate(
-            ['kode' => 'DAFTAR'],
-            ['nama' => 'Loket Pendaftaran', 'aktif' => true],
-        );
+        foreach ([
+            ['kode' => 'DAFTAR', 'nama' => 'Loket Pendaftaran 1'],
+            ['kode' => 'DAFTAR2', 'nama' => 'Loket Pendaftaran 2'],
+        ] as $dataLoket) {
+            Loket::firstOrCreate(
+                ['kode' => $dataLoket['kode']],
+                ['nama' => $dataLoket['nama'], 'aktif' => true],
+            );
+        }
     }
 }

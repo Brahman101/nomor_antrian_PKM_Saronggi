@@ -4,6 +4,7 @@ namespace Tests\Feature\Antrean;
 
 use App\Enums\StatusAntrean;
 use App\Models\Antrean;
+use App\Models\Loket;
 use App\Services\AntreanService;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,5 +78,16 @@ class PenerbitanNomorTest extends TestCase
         ]);
 
         $this->assertDatabaseCount('antrean', 2);
+    }
+
+    public function test_loket_penerbit_tersimpan_saat_nomor_diterbitkan(): void
+    {
+        $loket = Loket::factory()->create(['kode' => 'DAFTAR2', 'nama' => 'Loket Pendaftaran 2']);
+
+        $antrean = app(AntreanService::class)->terbitkanNomor($loket);
+
+        $this->assertSame($loket->id, $antrean->diterbitkan_oleh_loket_id);
+        $this->assertTrue($antrean->penerbit->is($loket));
+        $this->assertNull($antrean->loket_id);
     }
 }

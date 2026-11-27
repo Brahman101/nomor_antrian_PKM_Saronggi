@@ -42,7 +42,7 @@ class PanggilanLogTest extends TestCase
     public function test_panggil_berikutnya_mencatat_log_panggilan(): void
     {
         $loket = Loket::factory()->create();
-        $antrean = Antrean::factory()->create(['nomor_urut' => 3]);
+        $antrean = Antrean::factory()->diterbitkanOleh($loket)->create(['nomor_urut' => 3]);
 
         $hasil = $this->service()->panggilBerikutnya($loket);
 

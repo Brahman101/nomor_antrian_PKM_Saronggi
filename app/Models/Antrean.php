@@ -18,6 +18,7 @@ class Antrean extends Model
 
     protected $fillable = [
         'loket_id',
+        'diterbitkan_oleh_loket_id',
         'tanggal',
         'nomor_urut',
         'status',
@@ -32,6 +33,7 @@ class Antrean extends Model
     {
         return [
             'status' => StatusAntrean::class,
+            'diterbitkan_oleh_loket_id' => 'integer',
             'tanggal' => 'date',
             'nomor_urut' => 'integer',
             'jumlah_panggil' => 'integer',
@@ -45,6 +47,11 @@ class Antrean extends Model
     public function loket(): BelongsTo
     {
         return $this->belongsTo(Loket::class);
+    }
+
+    public function penerbit(): BelongsTo
+    {
+        return $this->belongsTo(Loket::class, 'diterbitkan_oleh_loket_id');
     }
 
     public function panggilan(): HasMany

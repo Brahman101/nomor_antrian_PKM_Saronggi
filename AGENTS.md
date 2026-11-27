@@ -11,8 +11,8 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 ## Lingkup
 
 - Sistem hanya mengurus antrean loket Pendaftaran Puskesmas Saronggi.
-- Hanya ada satu loket: Loket Pendaftaran (kode `DAFTAR`). Data awal hanya `DAFTAR`; menu kelola loket tetap tersedia untuk kemungkinan loket tambahan di masa depan.
-- Petugas loket menerbitkan nomor dan memanggil dari satu antrean global. Tidak ada peran penerima tamu terpisah.
+- Data awal ada dua loket: Loket Pendaftaran 1 (kode `DAFTAR`) dan Loket Pendaftaran 2 (kode `DAFTAR2`). Penomoran harian global, tetapi antrean menjadi milik loket yang menerbitkan. Menu kelola loket tetap tersedia untuk kemungkinan loket tambahan di masa depan.
+- Petugas loket menerbitkan nomor dan memanggil dari antrean loketnya sendiri. Tidak ada peran penerima tamu terpisah.
 - Nomor berupa angka biasa (1, 2, 3, ...), direset setiap hari secara global. Nomor ditampilkan tiga digit (001, 002, ...).
 - Tidak ada data poli, jenis MJKN/non-MJKN, prioritas, atau integrasi SIMPUS. Semua itu ditangani SIMPUS.
 - Tidak ada cetak nomor dan tidak ada kiosk. Nomor ditampilkan di layar petugas loket.
@@ -36,7 +36,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 - Reset database dengan data contoh: `php artisan migrate:fresh --seed`
 - Data awal produksi (loket + pengaturan, tanpa akun demo): `php artisan db:seed --class=DataAwalSeeder`
 - Buat akun admin produksi: `php artisan antrean:buat-admin`
-- Buat akun petugas loket: `php artisan antrean:buat-petugas --loket=DAFTAR`
+- Buat akun petugas loket: `php artisan antrean:buat-petugas --loket=DAFTAR` atau `--loket=DAFTAR2`
 - Build aset: `npm run build`
 - Checklist deploy: `DEPLOY.md`
 
@@ -45,14 +45,18 @@ Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset,
 ## Cara bekerja
 
 - Satu langkah kecil per giliran, lalu berhenti dan tunggu pemilik proyek. Mulai dengan rencana singkat, bukan kode, bila langkahnya besar.
-- Tes dulu untuk logika inti. Setiap aturan di PRD bagian 5 wajib punya tes (penomoran global, reset harian, FIFO global, batas panggilan, dilewati, dikembalikan, isolasi panggilan, log panggilan, pengumuman suara).
+- Tes dulu untuk logika inti. Setiap aturan di PRD bagian 5 wajib punya tes (penomoran global, reset harian, urutan nomor per loket, batas panggilan, dilewati, dikembalikan, isolasi panggilan, log panggilan, pengumuman suara).
 - Aturan penomoran dan pemilihan nomor berikutnya hanya di satu service. Jangan menyebarkan logika antrean ke controller atau tampilan.
+- Pemilihan nomor berikutnya memakai nomor urut terkecil di antara nomor yang diterbitkan loket tersebut, bukan waktu antre. Nomor yang dikembalikan ke antrean mengikuti nomor urutnya dan tetap milik loket penerbit.
 - Penerbitan nomor aman dari nomor ganda: gunakan transaksi database dengan penguncian baris `penomoran_harian` (lockForUpdate) dan batasan unik (tanggal, nomor_urut).
 - Nomor tidak memakai prefiks atau format kode. Nomor tampil tiga digit. Batas panggil ulang berada di pengaturan, bukan tertulis mati di kode.
-- Satu akun petugas hanya terhubung ke satu loket. Petugas loket menerbitkan nomor dan memanggil dari antrean global, tetapi hanya boleh mengelola panggilan yang dibuatnya. Admin tidak mengoperasikan antrean.
+- Tombol Terbitkan Nomor dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"` agar aksi lain tidak ikut menonaktifkannya, dan memakai konfirmasi sederhana sebelum menyimpan. Tidak memakai nonce.
+- Satu akun petugas hanya terhubung ke satu loket. Petugas loket menerbitkan nomor dan memanggil dari antrean loketnya, tetapi hanya boleh mengelola nomor yang diterbitkan loketnya. Admin tidak mengoperasikan antrean.
+- Nomor menyimpan loket penerbit di `diterbitkan_oleh_loket_id`. Nama loket penerbit tampil di kartu nomor baru dan tabel monitoring petugas; jangan tampilkan di display, riwayat admin, atau ekspor CSV.
+- Tabel monitoring di halaman petugas bersifat read-only dan menampilkan nomor kedua loket untuk kerja sama; belum ada aksi intervensi lintas loket.
 - Log panggilan dibuat dalam transaksi yang sama dengan perubahan status antrean. Jangan menulis log untuk panggil ulang yang berubah menjadi dilewati.
 - Display hanya memutar log panggilan baru. Jangan memutar ulang panggilan lama saat display dibuka atau dimuat ulang.
-- Layar display menampilkan satu panggilan besar (nomor + loket) dan nomor selanjutnya bila ada antrean menunggu. Suara hanya diputar di display.
+- Layar display menampilkan satu panggilan besar (nomor + loket) dan dua kartu nomor selanjutnya, satu per loket; kartu kosong menampilkan `Tidak ada antrean`. Suara hanya diputar di display dan diakhiri nomor loket (`Loket 1`/`Loket 2`) memakai klip digit yang sudah ada.
 - Nama tabel dan kolom mengikuti PRD bagian 8. Antarmuka berbahasa Indonesia.
 - Zona waktu Asia/Jakarta; reset harian berdasarkan tanggal lokal.
 - Gunakan komponen dan konvensi bawaan Laravel; hindari paket tambahan kecuali benar-benar perlu, dan sebutkan alasannya.

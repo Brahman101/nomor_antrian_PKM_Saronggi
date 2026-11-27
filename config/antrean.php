@@ -58,7 +58,8 @@ return [
         'backlog_menit' => (int) env('ANTREAN_BACKLOG_MENIT', 10),
         'backlog_maks' => (int) env('ANTREAN_BACKLOG_MAKS', 20),
         'peta_loket' => [
-            'DAFTAR' => 'pendaftaran',
+            'DAFTAR' => 'angka/1.mp3',
+            'DAFTAR2' => 'angka/2.mp3',
         ],
     ],
 

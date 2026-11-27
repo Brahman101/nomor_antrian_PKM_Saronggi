@@ -35,16 +35,16 @@ class PanggilanAntreanTest extends TestCase
         $this->assertNotNull($hasil->waktu_dipanggil);
     }
 
-    public function test_panggil_berikutnya_mengambil_fifo_global_dan_menetapkan_loket(): void
+    public function test_panggil_berikutnya_mengambil_nomor_terkecil_dan_menetapkan_loket(): void
     {
         $loket = Loket::factory()->create();
-        $pertama = Antrean::factory()->create([
+        $pertama = Antrean::factory()->diterbitkanOleh($loket)->create([
             'nomor_urut' => 1,
-            'waktu_antri' => now()->subMinutes(10),
-        ]);
-        $kedua = Antrean::factory()->create([
-            'nomor_urut' => 2,
             'waktu_antri' => now()->subMinutes(5),
+        ]);
+        $kedua = Antrean::factory()->diterbitkanOleh($loket)->create([
+            'nomor_urut' => 2,
+            'waktu_antri' => now()->subMinutes(10),
         ]);
 
         $hasil = $this->service()->panggilBerikutnya($loket);
@@ -56,24 +56,24 @@ class PanggilanAntreanTest extends TestCase
         $this->assertNull($kedua->fresh()->loket_id);
     }
 
-    public function test_dua_loket_memanggil_berurutan_dari_antrean_global(): void
+    public function test_dua_loket_memanggil_nomor_miliknya_masing_masing(): void
     {
         $loketA = Loket::factory()->create(['kode' => 'DAFTAR']);
-        $loketB = Loket::factory()->create(['kode' => 'LAIN']);
-        $pertama = Antrean::factory()->create([
+        $loketB = Loket::factory()->create(['kode' => 'DAFTAR2']);
+        $milikA = Antrean::factory()->diterbitkanOleh($loketA)->create([
             'nomor_urut' => 1,
-            'waktu_antri' => now()->subMinutes(10),
         ]);
-        $kedua = Antrean::factory()->create([
+        $milikB = Antrean::factory()->diterbitkanOleh($loketB)->create([
             'nomor_urut' => 2,
-            'waktu_antri' => now()->subMinutes(5),
         ]);
 
-        $this->assertTrue($this->service()->panggilBerikutnya($loketA)->is($pertama));
-        $this->assertTrue($this->service()->panggilBerikutnya($loketB)->is($kedua));
+        $this->assertTrue($this->service()->panggilBerikutnya($loketA)->is($milikA));
+        $this->assertTrue($this->service()->panggilBerikutnya($loketB)->is($milikB));
 
-        $this->assertSame($loketA->id, $pertama->fresh()->loket_id);
-        $this->assertSame($loketB->id, $kedua->fresh()->loket_id);
+        $this->assertSame($loketA->id, $milikA->fresh()->loket_id);
+        $this->assertSame($loketB->id, $milikB->fresh()->loket_id);
+        $this->assertSame(StatusAntrean::Dipanggil, $milikA->fresh()->status);
+        $this->assertSame(StatusAntrean::Dipanggil, $milikB->fresh()->status);
     }
 
     public function test_panggil_berikutnya_mengembalikan_null_jika_tidak_ada_antrean(): void
@@ -144,27 +144,26 @@ class PanggilanAntreanTest extends TestCase
         $this->assertSame(StatusAntrean::Dilewati, $hasil->status);
     }
 
-    public function test_kembalikan_menempatkan_antrean_di_belakang_antrean_global(): void
+    public function test_kembalikan_mengikuti_nomor_urutnya_di_loket_penerbit(): void
     {
         $loket = Loket::factory()->create();
-        $dilewati = Antrean::factory()->untukLoket($loket)->berstatus(StatusAntrean::Dilewati)->create([
+        $dilewati = Antrean::factory()->diterbitkanOleh($loket)->untukLoket($loket)->berstatus(StatusAntrean::Dilewati)->create([
             'nomor_urut' => 1,
-            'waktu_antri' => now()->subMinutes(10),
         ]);
-        $menunggu = Antrean::factory()->create([
+        $menunggu = Antrean::factory()->diterbitkanOleh($loket)->create([
             'nomor_urut' => 2,
-            'waktu_antri' => now()->subMinutes(5),
         ]);
 
         $hasil = $this->service()->kembalikanKeAntrean($dilewati);
 
         $this->assertSame(StatusAntrean::Menunggu, $hasil->status);
         $this->assertNull($hasil->loket_id);
-        $this->assertTrue($this->service()->nomorBerikutnya()->is($menunggu));
+        $this->assertSame($loket->id, $hasil->diterbitkan_oleh_loket_id);
+        $this->assertTrue($this->service()->nomorBerikutnya($loket)->is($hasil));
 
-        $menunggu->update(['status' => StatusAntrean::Selesai]);
+        $hasil->update(['status' => StatusAntrean::Selesai]);
 
-        $this->assertTrue($this->service()->nomorBerikutnya()->is($dilewati));
+        $this->assertTrue($this->service()->nomorBerikutnya($loket)->is($menunggu));
     }
 
     public function test_sedang_dipanggil_mengambil_panggilan_terakhir(): void

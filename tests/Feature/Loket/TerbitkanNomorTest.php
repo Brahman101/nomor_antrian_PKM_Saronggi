@@ -27,7 +27,8 @@ class TerbitkanNomorTest extends TestCase
 
     public function test_petugas_dapat_menerbitkan_nomor(): void
     {
-        $this->actingAs($this->petugas());
+        $petugas = $this->petugas();
+        $this->actingAs($petugas);
 
         $komponen = Volt::test('loket')
             ->call('terbitkan')
@@ -35,6 +36,7 @@ class TerbitkanNomorTest extends TestCase
 
         $this->assertDatabaseHas('antrean', [
             'loket_id' => null,
+            'diterbitkan_oleh_loket_id' => $petugas->loket_id,
             'nomor_urut' => 1,
             'status' => StatusAntrean::Menunggu->value,
         ]);
@@ -45,6 +47,8 @@ class TerbitkanNomorTest extends TestCase
         $this->assertSame(1, $nomorBaru->nomor_urut);
         $this->assertSame('001', $nomorBaru->nomorTampil());
         $this->assertNull($nomorBaru->loket_id);
+        $this->assertSame($petugas->loket_id, $nomorBaru->diterbitkan_oleh_loket_id);
+        $this->assertTrue($nomorBaru->penerbit->is($petugas->loket));
     }
 
     public function test_nomor_baru_tampil_setelah_diterbitkan(): void
@@ -55,7 +59,8 @@ class TerbitkanNomorTest extends TestCase
             ->call('terbitkan')
             ->assertSee('Nomor Baru')
             ->assertSee('001')
-            ->assertSee('Berikan nomor ini kepada pasien.');
+            ->assertSee('Berikan nomor ini kepada pasien.')
+            ->assertSee('Diterbitkan di Loket Pendaftaran');
     }
 
     public function test_penomoran_global_berurutan(): void
@@ -72,19 +77,23 @@ class TerbitkanNomorTest extends TestCase
         $this->assertDatabaseHas('antrean', ['loket_id' => null, 'nomor_urut' => 3]);
     }
 
-    public function test_jumlah_menunggu_global_tampil(): void
+    public function test_jumlah_menunggu_loket_tampil(): void
     {
-        Antrean::factory()->create(['nomor_urut' => 1]);
-        Antrean::factory()->create(['nomor_urut' => 2]);
-        Antrean::factory()->create([
+        $petugas = $this->petugas();
+        $loket = $petugas->loket;
+
+        Antrean::factory()->diterbitkanOleh($loket)->create(['nomor_urut' => 1]);
+        Antrean::factory()->diterbitkanOleh($loket)->create(['nomor_urut' => 2]);
+        Antrean::factory()->create(['nomor_urut' => 3]);
+        Antrean::factory()->diterbitkanOleh($loket)->create([
             'tanggal' => now()->subDay()->toDateString(),
             'nomor_urut' => 99,
         ]);
 
-        $this->actingAs($this->petugas());
+        $this->actingAs($petugas);
 
         Volt::test('loket')
-            ->assertSeeHtml('Menunggu (global): <strong class="text-gray-900">2</strong>');
+            ->assertSeeHtml('Menunggu (Loket Pendaftaran): <strong class="text-gray-900">2</strong>');
     }
 
     public function test_halaman_tidak_meminta_pilih_loket(): void
@@ -94,6 +103,15 @@ class TerbitkanNomorTest extends TestCase
         Volt::test('loket')
             ->assertSee('Terbitkan Nomor')
             ->assertDontSee('Pilih loket');
+    }
+
+    public function test_tombol_terbitkan_hanya_menargetkan_aksi_terbitkan(): void
+    {
+        $this->actingAs($this->petugas());
+
+        Volt::test('loket')
+            ->assertSeeHtml('wire:click="terbitkan" wire:loading.attr="disabled" wire:target="terbitkan" wire:confirm="Terbitkan nomor baru?"')
+            ->assertDontSeeHtml('wire:nonce');
     }
 
     public function test_petugas_dapat_menerbitkan_tanpa_loket_aktif(): void

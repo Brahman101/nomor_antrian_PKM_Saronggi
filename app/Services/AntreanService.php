@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\DB;
 
 class AntreanService
 {
-    public function terbitkanNomor(): Antrean
+    public function terbitkanNomor(?Loket $penerbit = null): Antrean
     {
-        return DB::transaction(function (): Antrean {
+        return DB::transaction(function () use ($penerbit): Antrean {
             $tanggal = now()->toDateString();
 
             PenomoranHarian::query()->firstOrCreate(
@@ -35,6 +35,7 @@ class AntreanService
 
             return Antrean::create([
                 'loket_id' => null,
+                'diterbitkan_oleh_loket_id' => $penerbit?->id,
                 'tanggal' => $tanggal,
                 'nomor_urut' => $nomorUrut,
                 'status' => StatusAntrean::Menunggu,
@@ -44,12 +45,13 @@ class AntreanService
         });
     }
 
-    public function nomorBerikutnya(): ?Antrean
+    public function nomorBerikutnya(Loket $loket): ?Antrean
     {
         return Antrean::query()
+            ->where('diterbitkan_oleh_loket_id', $loket->id)
             ->where('status', StatusAntrean::Menunggu)
             ->whereDate('tanggal', now()->toDateString())
-            ->orderBy('waktu_antri')
+            ->orderBy('nomor_urut')
             ->orderBy('id')
             ->first();
     }
@@ -58,9 +60,10 @@ class AntreanService
     {
         return DB::transaction(function () use ($loket): ?Antrean {
             $antrean = Antrean::query()
+                ->where('diterbitkan_oleh_loket_id', $loket->id)
                 ->where('status', StatusAntrean::Menunggu)
                 ->whereDate('tanggal', now()->toDateString())
-                ->orderBy('waktu_antri')
+                ->orderBy('nomor_urut')
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->first();
@@ -190,12 +193,47 @@ class AntreanService
             ]);
     }
 
-    public function jumlahMenunggu(): int
+    public function jumlahMenunggu(Loket $loket): int
     {
         return Antrean::query()
+            ->where('diterbitkan_oleh_loket_id', $loket->id)
             ->where('status', StatusAntrean::Menunggu)
             ->whereDate('tanggal', now()->toDateString())
             ->count();
+    }
+
+    /**
+     * @return Collection<int, array{loket: Loket, antrean: ?Antrean}>
+     */
+    public function nomorMenungguPerLoket(): Collection
+    {
+        return Loket::query()
+            ->where('aktif', true)
+            ->orderBy('kode')
+            ->get()
+            ->map(fn (Loket $loket) => [
+                'loket' => $loket,
+                'antrean' => Antrean::query()
+                    ->where('diterbitkan_oleh_loket_id', $loket->id)
+                    ->where('status', StatusAntrean::Menunggu)
+                    ->whereDate('tanggal', now()->toDateString())
+                    ->orderBy('nomor_urut')
+                    ->orderBy('id')
+                    ->first(),
+            ]);
+    }
+
+    /**
+     * @return Collection<int, Antrean>
+     */
+    public function monitoringHariIni(): Collection
+    {
+        return Antrean::query()
+            ->with(['penerbit', 'loket'])
+            ->whereDate('tanggal', now()->toDateString())
+            ->orderBy('nomor_urut')
+            ->orderBy('id')
+            ->get();
     }
 
     /**
@@ -221,7 +259,7 @@ class AntreanService
             ->where('loket_id', $loket->id)
             ->whereDate('tanggal', now()->toDateString())
             ->where('status', StatusAntrean::Dilewati)
-            ->orderBy('waktu_antri')
+            ->orderBy('nomor_urut')
             ->orderBy('id')
             ->get();
     }

@@ -19,15 +19,16 @@ new #[Layout('layouts.app')] class extends Component
         return [
             'loket' => $loket,
             'sedangDipanggil' => $service->dipanggilHariIni($loket),
-            'berikutnya' => $service->nomorBerikutnya(),
+            'berikutnya' => $service->nomorBerikutnya($loket),
             'dilewati' => $service->dilewatiHariIni($loket),
-            'jumlahMenunggu' => $service->jumlahMenunggu(),
+            'monitoring' => $service->monitoringHariIni(),
+            'jumlahMenunggu' => $service->jumlahMenunggu($loket),
         ];
     }
 
     public function terbitkan(AntreanService $service): void
     {
-        $this->nomorBaru = $service->terbitkanNomor();
+        $this->nomorBaru = $service->terbitkanNomor($this->loket());
     }
 
     public function panggilBerikutnya(AntreanService $service): void
@@ -144,7 +145,7 @@ new #[Layout('layouts.app')] class extends Component
     {
         return Antrean::query()
             ->whereKey($id)
-            ->where('loket_id', $this->loket()->id)
+            ->where('diterbitkan_oleh_loket_id', $this->loket()->id)
             ->whereDate('tanggal', now()->toDateString())
             ->first();
     }
@@ -166,7 +167,7 @@ new #[Layout('layouts.app')] class extends Component
                     <p class="text-sm text-gray-500">Loket</p>
                     <h3 class="text-2xl font-semibold text-gray-900">{{ $loket->nama }}</h3>
                     <p class="text-sm text-gray-700 mt-2">
-                        Menunggu (global): <strong class="text-gray-900">{{ $jumlahMenunggu }}</strong>
+                        Menunggu ({{ $loket->nama }}): <strong class="text-gray-900">{{ $jumlahMenunggu }}</strong>
                     </p>
                 </div>
 
@@ -176,6 +177,7 @@ new #[Layout('layouts.app')] class extends Component
                             <p class="text-sm uppercase tracking-widest text-indigo-200">Nomor Baru</p>
                             <p class="text-5xl font-black leading-none">{{ $nomorBaru->nomorTampil() }}</p>
                             <p class="text-sm text-indigo-200 mt-2">Berikan nomor ini kepada pasien.</p>
+                            <p class="text-sm text-indigo-200 mt-1">Diterbitkan di {{ $nomorBaru->penerbit?->nama ?? '—' }}</p>
                         </div>
                     @endif
 
@@ -183,6 +185,8 @@ new #[Layout('layouts.app')] class extends Component
                         type="button"
                         wire:click="terbitkan"
                         wire:loading.attr="disabled"
+                        wire:target="terbitkan"
+                        wire:confirm="Terbitkan nomor baru?"
                         class="w-full justify-center py-3 text-lg"
                     >
                         Terbitkan Nomor
@@ -231,7 +235,7 @@ new #[Layout('layouts.app')] class extends Component
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Antrean Global Berikutnya</h3>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Antrean Loket Berikutnya</h3>
 
                     @if ($berikutnya)
                         <div class="text-center space-y-4">
@@ -288,6 +292,42 @@ new #[Layout('layouts.app')] class extends Component
                             @empty
                                 <tr>
                                     <td colspan="4" class="py-4 text-center text-gray-500">Tidak ada nomor dilewati.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Monitoring Antrean Hari Ini</h3>
+                <p class="text-sm text-gray-500 mb-4">Hanya pantauan. Tidak ada tindakan lintas loket.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200 text-gray-500">
+                                <th class="py-2 pr-4">Nomor</th>
+                                <th class="py-2 pr-4">Loket Penerbit</th>
+                                <th class="py-2 pr-4">Loket Pemanggil</th>
+                                <th class="py-2 pr-4">Status</th>
+                                <th class="py-2">Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($monitoring as $antrean)
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 pr-4 font-medium text-gray-900">{{ $antrean->nomorTampil() }}</td>
+                                    <td class="py-2 pr-4 text-gray-700">{{ $antrean->penerbit?->nama ?? '—' }}</td>
+                                    <td class="py-2 pr-4 text-gray-700">{{ $antrean->loket?->nama ?? '—' }}</td>
+                                    <td class="py-2 pr-4 text-gray-700">{{ $antrean->status->value }}</td>
+                                    <td class="py-2 text-gray-700">{{ $antrean->waktu_antri?->format('H:i') ?? '-' }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-4 text-center text-gray-500">Belum ada antrean hari ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>

@@ -36,6 +36,13 @@ class AntreanFactory extends Factory
         ]);
     }
 
+    public function diterbitkanOleh(Loket $loket): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'diterbitkan_oleh_loket_id' => $loket->id,
+        ]);
+    }
+
     public function berstatus(StatusAntrean $status): static
     {
         return $this->state(fn (array $attributes) => [

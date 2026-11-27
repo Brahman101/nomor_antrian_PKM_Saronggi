@@ -24,12 +24,12 @@ class SuaraAntrean
         $berkas[] = 'frasa/silahkan-menuju.mp3';
         $berkas[] = 'kata/loket.mp3';
 
-        $namaLoket = config('antrean.suara.peta_loket.'.strtoupper($loket->kode));
+        $klipLoket = config('antrean.suara.peta_loket.'.strtoupper($loket->kode));
 
-        if (is_string($namaLoket) && $namaLoket !== '') {
-            $berkas[] = "kata/{$namaLoket}.mp3";
+        if (is_string($klipLoket) && $klipLoket !== '') {
+            $berkas[] = $klipLoket;
         } else {
-            Log::warning('Nama suara loket belum dipetakan.', [
+            Log::warning('Klip suara loket belum dipetakan.', [
                 'loket_id' => $loket->id,
                 'kode' => $loket->kode,
             ]);

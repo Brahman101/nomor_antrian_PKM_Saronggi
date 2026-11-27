@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.6 (12 November 2026)
+Status: Draf v0.12 (27 November 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -59,36 +59,37 @@ Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket 
 
 **BR-1. Penomoran global.** Setiap tanggal memiliki satu penghitung global. Nomor berupa angka biasa mulai dari 1 dan naik satu setiap penerbitan. Reset otomatis terjadi pada pergantian tanggal lokal Asia/Jakarta. Nomor yang sama tidak boleh terbit dua kali pada tanggal yang sama. Nomor disimpan sebagai integer dan ditampilkan tiga digit (001, 002, ...). Penerbitan memakai tabel `penomoran_harian` sebagai pengunci.
 
-**BR-2. FIFO global.** Nomor berikutnya adalah antrean berstatus menunggu dengan waktu antre paling awal. Bila waktu antre sama, id yang lebih kecil dipilih. Antrean berstatus dilewati tidak ikut dipilih.
+**BR-2. Antrean per loket penerbit.** Nomor berikutnya untuk sebuah loket adalah antrean berstatus menunggu yang diterbitkan oleh loket tersebut dengan nomor urut terkecil pada tanggal tersebut. Nomor tetap berasal dari penghitung global BR-1. Waktu antre tidak dipakai sebagai penentu urutan. Antrean berstatus dilewati tidak ikut dipilih.
 
 **BR-3. Batas panggilan.** Setiap nomor boleh dipanggil maksimal sejumlah batas (default 2 panggilan total: panggilan pertama dan satu panggil ulang). Bila operator memanggil ulang lagi sehingga jumlah panggilan melebihi batas, status berubah menjadi dilewati. Batas disimpan di pengaturan.
 
 **BR-4. Pasien tidak hadir.** Nomor yang sudah dipanggil dan tidak dihadiri tetap dapat dipanggil ulang. Setelah melewati batas panggilan, status menjadi dilewati. Pasien yang datang setelah itu menghadap petugas loket; petugas dapat mengembalikan nomor ke antrean bila diperlukan.
 
-**BR-5. Mengembalikan nomor yang dilewati.** Petugas loket yang memanggil nomor dapat mengembalikan nomor dilewati ke status menunggu. Waktu antre diperbarui ke waktu pengembalian, `loket_id` dikosongkan, sehingga nomor itu berada di belakang antrean global. Nomor tetap sama.
+**BR-5. Mengembalikan nomor yang dilewati.** Petugas loket penerbit dapat mengembalikan nomor dilewati ke status menunggu. `loket_id` dikosongkan, `diterbitkan_oleh_loket_id` tetap, dan nomor tetap sama. Nomor kembali ke daftar menunggu loket penerbit sesuai nomor urutnya.
 
 **BR-6. Tanpa data pasien.** Tidak ada kolom nama, alamat, NIK, nomor BPJS, atau data identitas lain di sistem ini. Log panggilan juga tidak menyimpan data identitas.
 
 **BR-7. Tanpa prioritas dan tanpa poli.** Tidak ada prioritas MJKN, lansia, ibu hamil, atau darurat di sistem ini. Tidak ada data poli tujuan. Semua itu menjadi kewenangan SIMPUS.
 
-**BR-8. Isolasi panggilan.** Petugas loket dapat melihat antrean global yang belum dipanggil dan memanggil nomor berikutnya. Petugas hanya dapat memanggil ulang, melewati, menyelesaikan, atau mengembalikan nomor yang pernah ia panggil. Admin dapat melihat riwayat dan ekspor tanpa mengoperasikan antrean.
+**BR-8. Isolasi panggilan.** Petugas loket hanya dapat melihat nomor menunggu, memanggil berikutnya, memanggil ulang, melewati, menyelesaikan, atau mengembalikan nomor yang diterbitkan oleh loketnya. Tabel monitoring read-only di halaman petugas menampilkan seluruh nomor hari ini untuk kerja sama antarloket, tanpa tombol aksi. Admin dapat melihat riwayat dan ekspor tanpa mengoperasikan antrean.
 
 **BR-9. Log panggilan.** Setiap panggilan atau panggil ulang yang menghasilkan status dipanggil menulis satu baris log panggilan yang tidak diubah: antrean, loket, nomor, jumlah panggilan, jenis, dan waktu. Panggil ulang yang melewati batas dan mengubah status menjadi dilewati tidak menulis log panggilan. Log dipakai display untuk mengumumkan setiap panggilan secara berurutan, termasuk panggilan yang terjadi cepat berturut-turut.
 
-**BR-10. Pengumuman suara.** Display mengumumkan nomor dan nama Loket Pendaftaran untuk setiap log panggilan baru, sekali per log. Suara memakai rekaman lokal; tidak ada TTS eksternal. Panggilan lama tidak diputar ulang saat display dibuka. Jika suara belum aktif karena kebijakan autoplay browser, petugas mengaktifkannya sekali lewat tombol di display.
+**BR-10. Pengumuman suara.** Display mengumumkan nomor dan nomor loket tujuan (`Loket 1` atau `Loket 2`) untuk setiap log panggilan baru, sekali per log. Nama lengkap loket tetap tampil di layar. Suara memakai rekaman lokal; tidak ada TTS eksternal. Panggilan lama tidak diputar ulang saat display dibuka. Jika suara belum aktif karena kebijakan autoplay browser, petugas mengaktifkannya sekali lewat tombol di display.
 
 ## 6. Fitur Fase 1 (termasuk)
 
 Inti (wajib):
 
 - F1. Login petugas dan admin
-- F2. Kelola loket (kode, nama, aktif); data awal hanya `Loket Pendaftaran` (kode `DAFTAR`). Menu dipertahankan untuk kemungkinan loket tambahan di masa depan.
-- F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit dan jumlah antrean menunggu global; tidak ada pilihan loket
-- F4. Tampilan petugas loket: panggil berikutnya dari antrean global, panggil ulang, lewati, selesai; hanya untuk panggilan yang dibuat oleh loket tersebut
-- F5. Daftar nomor dilewati loket pemanggil dengan tombol kembalikan ke antrean global
-- F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah nomor selanjutnya bila ada antrean menunggu; nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Panel informasi umum statis (cara mengambil nomor, pasien umum, dan Mobile JKN) tampil di samping nomor; teksnya bukan data pasien, klasifikasi layanan, prioritas, atau integrasi MJKN.
+- F2. Kelola loket (kode, nama, aktif); data awal dua loket: `Loket Pendaftaran 1` (kode `DAFTAR`) dan `Loket Pendaftaran 2` (kode `DAFTAR2`). Menu dipertahankan untuk kemungkinan loket tambahan di masa depan.
+- F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit, jumlah antrean menunggu loket tersebut, dan nama loket penerbit hanya di kartu nomor baru petugas; tidak ada pilihan loket. Tombol Terbitkan dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"`, dan meminta konfirmasi sederhana sebelum menyimpan.
+- F4. Tampilan petugas loket: panggil berikutnya dari antrean loketnya sendiri, panggil ulang, lewati, selesai; hanya untuk nomor yang diterbitkan oleh loket tersebut
+- F5. Daftar nomor dilewati loket penerbit dengan tombol kembalikan ke antrean loket tersebut
+- F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah dua kartu nomor selanjutnya (satu per loket); kartu tanpa antrean menampilkan `Tidak ada antrean`. Nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Panel informasi umum statis (cara mengambil nomor, pasien umum, dan Mobile JKN) tampil di samping nomor; teksnya bukan data pasien, klasifikasi layanan, prioritas, atau integrasi MJKN.
 - F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai) dan ekspor CSV untuk admin
-- F8. Suara panggilan lokal di display: nomor dan Loket Pendaftaran, diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
+- F8. Suara panggilan lokal di display: nomor dan nomor loket (`Loket 1` atau `Loket 2`), diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
+- F9. Tabel monitoring antrean hari ini read-only di halaman petugas: nomor, loket penerbit, loket pemanggil, status, dan waktu; tanpa tombol aksi dan tanpa data pasien
 
 Pendukung:
 
@@ -112,9 +113,10 @@ Pendukung:
 ## 8. Model data awal
 
 - loket: id, kode (unik), nama, aktif
-  - Data awal: `DAFTAR` / `Loket Pendaftaran`
-- antrean: id, loket_id (nullable), tanggal, nomor_urut, status (menunggu | dipanggil | selesai | dilewati), jumlah_panggil, waktu_antri, waktu_diambil, waktu_dipanggil, waktu_selesai
+  - Data awal: `DAFTAR` / `Loket Pendaftaran 1`, `DAFTAR2` / `Loket Pendaftaran 2`
+- antrean: id, loket_id (nullable), diterbitkan_oleh_loket_id (nullable), tanggal, nomor_urut, status (menunggu | dipanggil | selesai | dilewati), jumlah_panggil, waktu_antri, waktu_diambil, waktu_dipanggil, waktu_selesai
   - `loket_id` diisi saat nomor dipanggil dan dikosongkan saat nomor dikembalikan ke antrean.
+  - `diterbitkan_oleh_loket_id` menyimpan loket penerbit sekaligus pemilik antrean; dipakai untuk isolasi panggilan dan boleh tampil di kartu nomor baru serta tabel monitoring petugas. Tidak ditampilkan di display, riwayat admin, atau CSV.
   - Unik: (tanggal, nomor_urut)
   - Nomor yang ditampilkan adalah `nomor_urut` tiga digit; tidak ada kolom kode atau prefiks
 - penomoran_harian: tanggal (primary), nomor_terakhir
@@ -146,25 +148,24 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 ## 10. Pertanyaan terbuka
 
 1. Apakah satu akun petugas loket cukup untuk seluruh jam operasional?
-2. Apakah loket tambahan akan diperlukan di masa depan, dan klip suara loket baru akan disediakan saat itu?
-3. Penyedia hosting, kepemilikan akun/domain, dan sumber anggaran biaya berulang?
-4. Apakah internet puskesmas stabil dan apakah ada koneksi cadangan?
-5. Apakah admin memerlukan UI manajemen akun, atau command sudah cukup?
-6. Apakah nanti diperlukan cetak nomor atau kiosk mandiri? Untuk sekarang tidak termasuk.
-7. Berapa lama log panggilan disimpan, dan apakah perlu pemangkasan otomatis?
-8. Apakah batas backlog suara (default 10 menit atau 20 panggilan) sudah sesuai?
+2. Penyedia hosting, kepemilikan akun/domain, dan sumber anggaran biaya berulang?
+3. Apakah internet puskesmas stabil dan apakah ada koneksi cadangan?
+4. Apakah admin memerlukan UI manajemen akun, atau command sudah cukup?
+5. Apakah nanti diperlukan cetak nomor atau kiosk mandiri? Untuk sekarang tidak termasuk.
+6. Berapa lama log panggilan disimpan, dan apakah perlu pemangkasan otomatis?
+7. Apakah batas backlog suara (default 10 menit atau 20 panggilan) sudah sesuai?
 
 ## 11. Kriteria selesai (skenario uji)
 
 - Petugas Loket Pendaftaran menerbitkan tiga nomor pada hari yang sama: 001, 002, dan 003.
 - Dua petugas menerbitkan nomor bersamaan: tidak ada nomor ganda.
 - Hari berganti: nomor kembali ke 001.
-- Nomor menunggu dipanggil sesuai FIFO global; nomor dilewati tidak ikut dipilih.
-- Petugas Loket Pendaftaran menerbitkan nomor, lalu memanggil nomor berikutnya; layar menampilkan nomor dan Loket Pendaftaran, nomor selanjutnya diperbarui bila ada antrean menunggu, dan suara mengumumkan nomor serta loket pendaftaran.
-- Petugas loket tidak dapat mengelola panggilan yang dibuat loket lain, tetapi dapat memanggil nomor berikutnya dari antrean global.
+- Nomor menunggu dipanggil sesuai nomor urut terkecil di antara nomor yang diterbitkan loket tersebut; nomor dilewati tidak ikut dipilih.
+- Petugas Loket Pendaftaran menerbitkan nomor, lalu memanggil nomor berikutnya; layar menampilkan nomor dan nama lengkap loket, dua kartu nomor selanjutnya diperbarui menurut loket, dan suara mengumumkan nomor serta `Loket 1`/`Loket 2`.
+- Petugas loket hanya mengelola nomor yang diterbitkan loketnya; tabel monitoring read-only menampilkan nomor kedua loket tanpa tombol aksi.
 - Admin tidak dapat membuka halaman operator loket.
 - Nomor dipanggil ulang sampai batas: status berubah menjadi dilewati dan tidak ikut dipilih lagi. Panggil ulang yang menjadi dilewati tidak menghasilkan log suara.
-- Nomor dilewati dikembalikan petugas loket: status menjadi menunggu, `loket_id` kosong, dan nomor berada di belakang antrean global.
+- Nomor dilewati dikembalikan petugas loket: status menjadi menunggu, `loket_id` kosong, nomor tetap dimiliki loket penerbit, dan dipanggil kembali sesuai nomor urutnya.
 - Dua panggilan cepat berturut-turut: display memutar keduanya secara berurutan.
 - Layar display berubah dalam beberapa detik setelah pemanggilan.
 - Laptop display dimatikan/dinyalakan kembali atau internet terputus: display pulih otomatis setelah koneksi kembali; panggilan lama tidak diputar ulang dan panggilan baru dalam batas backlog tetap diumumkan.
@@ -182,3 +183,9 @@ v0.3 (2026-10-31): lingkup dipersempit menjadi antrean loket pendaftaran saja. P
 v0.4 (2026-11-04): dua loket (Pendaftaran dan Pengaduan) dengan satu antrean global; loket ditentukan saat panggil; nomor global harian tiga digit; log panggilan untuk pengumuman yang andal; suara panggilan lokal di display.
 v0.5 (2026-11-09): lingkup disesuaikan dengan SOP Puskesmas Saronggi. Hanya satu Loket Pendaftaran; peran penerima tamu dan data awal ADUAN dihapus; petugas loket menerbitkan sekaligus memanggil; langkah identitas dan SIMPUS tetap di luar sistem.
 v0.6 (2026-11-12): baris status terakhir tiap loket di display diganti nomor selanjutnya. Nomor diambil dari antrean global berstatus menunggu dan bagian tersebut tidak ditampilkan bila tidak ada antrean menunggu.
+v0.7 (2026-11-19): data awal menjadi dua loket Pendaftaran (`DAFTAR` dan `DAFTAR2`) dengan satu antrean global. Keduanya memakai klip suara `pendaftaran.mp3` yang sama. Panel informasi umum statis ditambahkan ke layar display.
+v0.8 (2026-11-19): nomor menyimpan loket yang menerbitkan melalui `diterbitkan_oleh_loket_id`. Nama loket penerbit hanya tampil di kartu nomor baru petugas.
+v0.9 (2026-11-19): urutan pemanggilan antrean global memakai nomor urut terkecil, bukan waktu antre. Nomor yang dikembalikan ke antrean mengikuti nomor urutnya.
+v0.10 (2026-11-19): tombol Terbitkan Nomor dinonaktifkan saat permintaan berjalan dan dibatasi pada aksi `terbitkan` lewat `wire:target`.
+v0.11 (2026-11-19): penomoran tetap global, tetapi antrean menjadi milik loket penerbit. Petugas hanya mengelola nomor loketnya, display menampilkan dua kartu nomor selanjutnya, halaman petugas mendapat konfirmasi terbit dan tabel monitoring read-only.
+v0.12 (2026-11-27): akhir pengumuman suara menyebut nomor loket (`Loket 1` atau `Loket 2`) memakai klip digit yang sudah ada; nama lengkap loket tetap tampil di display.

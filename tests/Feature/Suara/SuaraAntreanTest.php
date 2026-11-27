@@ -22,7 +22,7 @@ class SuaraAntreanTest extends TestCase
             asset('suara/angka/1.mp3'),
             asset('suara/frasa/silahkan-menuju.mp3'),
             asset('suara/kata/loket.mp3'),
-            asset('suara/kata/pendaftaran.mp3'),
+            asset('suara/angka/1.mp3'),
         ], $naskah);
     }
 
@@ -42,7 +42,6 @@ class SuaraAntreanTest extends TestCase
             'frasa/nomor-antrean.mp3',
             'frasa/silahkan-menuju.mp3',
             'kata/loket.mp3',
-            'kata/pendaftaran.mp3',
         ];
 
         foreach ($berkas as $path) {
@@ -74,5 +73,16 @@ class SuaraAntreanTest extends TestCase
 
         $this->assertCount(6, $naskah);
         Log::shouldHaveReceived('warning')->atLeast()->once();
+    }
+
+    public function test_loket_daftar2_memakai_klip_nomor_dua(): void
+    {
+        $loket = Loket::factory()->make(['kode' => 'DAFTAR2']);
+
+        $naskah = app(SuaraAntrean::class)->naskah(1, $loket);
+
+        $this->assertCount(7, $naskah);
+        $this->assertContains(asset('suara/angka/2.mp3'), $naskah);
+        $this->assertNotContains(asset('suara/kata/pendaftaran.mp3'), $naskah);
     }
 }

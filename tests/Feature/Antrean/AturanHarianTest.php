@@ -28,8 +28,10 @@ class AturanHarianTest extends TestCase
 
     public function test_antrean_menunggu_kemarin_tidak_dipilih_hari_ini(): void
     {
+        $loket = Loket::factory()->create();
+
         Carbon::setTestNow(Carbon::parse('2026-10-20 09:00:00'));
-        Antrean::factory()->create([
+        Antrean::factory()->diterbitkanOleh($loket)->create([
             'status' => StatusAntrean::Menunggu,
             'nomor_urut' => 1,
             'waktu_antri' => now(),
@@ -37,27 +39,29 @@ class AturanHarianTest extends TestCase
 
         Carbon::setTestNow(Carbon::parse('2026-10-21 09:00:00'));
 
-        $this->assertNull($this->service()->nomorBerikutnya());
+        $this->assertNull($this->service()->nomorBerikutnya($loket));
     }
 
     public function test_hanya_antrean_hari_ini_yang_dipilih_saat_keduanya_ada(): void
     {
+        $loket = Loket::factory()->create();
+
         Carbon::setTestNow(Carbon::parse('2026-10-20 09:00:00'));
-        $kemarin = Antrean::factory()->create([
+        $kemarin = Antrean::factory()->diterbitkanOleh($loket)->create([
             'status' => StatusAntrean::Menunggu,
             'nomor_urut' => 1,
             'waktu_antri' => now(),
         ]);
 
         Carbon::setTestNow(Carbon::parse('2026-10-21 09:00:00'));
-        $hariIni = Antrean::factory()->create([
+        $hariIni = Antrean::factory()->diterbitkanOleh($loket)->create([
             'status' => StatusAntrean::Menunggu,
             'nomor_urut' => 1,
             'waktu_antri' => now(),
         ]);
 
-        $this->assertTrue($this->service()->nomorBerikutnya()->is($hariIni));
-        $this->assertFalse($this->service()->nomorBerikutnya()->is($kemarin));
+        $this->assertTrue($this->service()->nomorBerikutnya($loket)->is($hariIni));
+        $this->assertFalse($this->service()->nomorBerikutnya($loket)->is($kemarin));
     }
 
     public function test_terbitkan_nomor_hari_ini_tetap_benar_meski_ada_data_kemarin(): void
@@ -101,22 +105,24 @@ class AturanHarianTest extends TestCase
         $this->assertNull($hasil->first()['antrean']);
     }
 
-    public function test_jumlah_menunggu_global_hanya_menghitung_hari_ini(): void
+    public function test_jumlah_menunggu_per_loket_hanya_menghitung_hari_ini(): void
     {
+        $loket = Loket::factory()->create();
+
         Carbon::setTestNow(Carbon::parse('2026-10-20 09:00:00'));
-        Antrean::factory()->create([
+        Antrean::factory()->diterbitkanOleh($loket)->create([
             'status' => StatusAntrean::Menunggu,
             'waktu_antri' => now(),
         ]);
 
         Carbon::setTestNow(Carbon::parse('2026-10-21 09:00:00'));
-        $this->assertSame(0, $this->service()->jumlahMenunggu());
+        $this->assertSame(0, $this->service()->jumlahMenunggu($loket));
 
-        Antrean::factory()->create([
+        Antrean::factory()->diterbitkanOleh($loket)->create([
             'status' => StatusAntrean::Menunggu,
             'waktu_antri' => now(),
         ]);
 
-        $this->assertSame(1, $this->service()->jumlahMenunggu());
+        $this->assertSame(1, $this->service()->jumlahMenunggu($loket));
     }
 }

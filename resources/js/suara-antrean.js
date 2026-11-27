@@ -15,7 +15,6 @@ const DAFTAR_KLIP = [
     'frasa/nomor-antrean.mp3',
     'frasa/silahkan-menuju.mp3',
     'kata/loket.mp3',
-    'kata/pendaftaran.mp3',
 ];
 
 let terpasang = false;
@@ -31,6 +30,7 @@ export function pasangSuaraAntrean() {
 
     const root = document.querySelector('[data-suara-base]');
     const tombol = document.getElementById('tombol-suara');
+    const petunjuk = document.getElementById('petunjuk-suara');
 
     if (root === null || tombol === null) {
         return;
@@ -69,6 +69,12 @@ export function pasangSuaraAntrean() {
     const perbaruiTombol = () => {
         tombol.textContent = aktif ? 'Matikan Suara' : 'Aktifkan Suara';
         tombol.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+
+        if (petunjuk !== null) {
+            petunjuk.textContent = aktif
+                ? 'Suara aktif. Klik untuk mematikan.'
+                : 'Klik sekali untuk mengaktifkan suara.';
+        }
     };
 
     const mainkanKlip = async (url) => {
