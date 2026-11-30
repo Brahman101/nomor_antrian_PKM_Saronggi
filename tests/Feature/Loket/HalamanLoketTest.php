@@ -67,6 +67,49 @@ class HalamanLoketTest extends TestCase
         $this->assertNull($milikLain->loket_id);
     }
 
+    public function test_panggil_berikutnya_diblokir_saat_nomor_loket_masih_dipanggil(): void
+    {
+        $aktif = Antrean::factory()
+            ->diterbitkanOleh($this->loket)
+            ->untukLoket($this->loket)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 1,
+            ]);
+        $menunggu = Antrean::factory()->diterbitkanOleh($this->loket)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        Volt::test('loket')
+            ->call('panggilBerikutnya')
+            ->assertSee('Nomor 001 masih dipanggil. Selesaikan atau lewati dulu.');
+
+        $this->assertSame(StatusAntrean::Dipanggil, $aktif->fresh()->status);
+        $this->assertSame(StatusAntrean::Menunggu, $menunggu->fresh()->status);
+        $this->assertNull($menunggu->fresh()->loket_id);
+    }
+
+    public function test_tombol_panggil_berikutnya_dinonaktifkan_saat_ada_nomor_aktif(): void
+    {
+        Antrean::factory()
+            ->diterbitkanOleh($this->loket)
+            ->untukLoket($this->loket)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 1,
+            ]);
+        Antrean::factory()->diterbitkanOleh($this->loket)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        $this->get('/loket')
+            ->assertOk()
+            ->assertSee('Selesaikan nomor yang sedang dipanggil dulu.')
+            ->assertDontSee('wire:click="panggilBerikutnya"', false);
+    }
+
     public function test_panggil_ulang_menambah_jumlah_panggil(): void
     {
         $antrean = Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loket)->berstatus(StatusAntrean::Dipanggil)->create([

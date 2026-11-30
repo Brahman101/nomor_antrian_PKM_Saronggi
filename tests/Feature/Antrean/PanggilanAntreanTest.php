@@ -3,6 +3,7 @@
 namespace Tests\Feature\Antrean;
 
 use App\Enums\StatusAntrean;
+use App\Exceptions\NomorMasihDipanggil;
 use App\Models\Antrean;
 use App\Models\Loket;
 use App\Models\Pengaturan;
@@ -81,6 +82,139 @@ class PanggilanAntreanTest extends TestCase
         $loket = Loket::factory()->create();
 
         $this->assertNull($this->service()->panggilBerikutnya($loket));
+    }
+
+    public function test_panggil_berikutnya_ditolak_saat_nomor_loket_masih_dipanggil(): void
+    {
+        $loket = Loket::factory()->create();
+        $aktif = Antrean::factory()
+            ->diterbitkanOleh($loket)
+            ->untukLoket($loket)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 1,
+            ]);
+        $menunggu = Antrean::factory()->diterbitkanOleh($loket)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        try {
+            $this->service()->panggilBerikutnya($loket);
+            $this->fail('Panggilan berikutnya seharusnya ditolak.');
+        } catch (NomorMasihDipanggil $exception) {
+            $this->assertSame($aktif->id, $exception->antrean->id);
+            $this->assertStringContainsString('001 masih dipanggil', $exception->getMessage());
+        }
+
+        $menunggu->refresh();
+        $this->assertSame(StatusAntrean::Menunggu, $menunggu->status);
+        $this->assertNull($menunggu->loket_id);
+        $this->assertSame(0, $menunggu->jumlah_panggil);
+    }
+
+    public function test_panggil_langsung_ditolak_saat_loket_masih_punya_nomor_aktif(): void
+    {
+        $loket = Loket::factory()->create();
+        $aktif = Antrean::factory()
+            ->diterbitkanOleh($loket)
+            ->untukLoket($loket)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 1,
+            ]);
+        $baru = Antrean::factory()->diterbitkanOleh($loket)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        try {
+            $this->service()->panggil($baru, $loket);
+            $this->fail('Panggilan langsung seharusnya ditolak.');
+        } catch (NomorMasihDipanggil $exception) {
+            $this->assertSame($aktif->id, $exception->antrean->id);
+        }
+
+        $this->assertSame(StatusAntrean::Menunggu, $baru->fresh()->status);
+    }
+
+    public function test_panggil_berikutnya_boleh_setelah_nomor_aktif_selesai(): void
+    {
+        $loket = Loket::factory()->create();
+        $aktif = Antrean::factory()
+            ->diterbitkanOleh($loket)
+            ->untukLoket($loket)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 1,
+            ]);
+        $menunggu = Antrean::factory()->diterbitkanOleh($loket)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        $this->service()->selesaikan($aktif);
+
+        $this->assertTrue($this->service()->panggilBerikutnya($loket)->is($menunggu));
+    }
+
+    public function test_panggil_berikutnya_boleh_setelah_nomor_aktif_dilewati(): void
+    {
+        $loket = Loket::factory()->create();
+        $aktif = Antrean::factory()
+            ->diterbitkanOleh($loket)
+            ->untukLoket($loket)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 1,
+            ]);
+        $menunggu = Antrean::factory()->diterbitkanOleh($loket)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        $this->service()->lewati($aktif);
+
+        $this->assertTrue($this->service()->panggilBerikutnya($loket)->is($menunggu));
+    }
+
+    public function test_panggil_ulang_yang_melewati_batas_membuka_panggilan_berikutnya(): void
+    {
+        $loket = Loket::factory()->create();
+        $aktif = Antrean::factory()
+            ->diterbitkanOleh($loket)
+            ->untukLoket($loket)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 2,
+            ]);
+        $menunggu = Antrean::factory()->diterbitkanOleh($loket)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        $this->assertSame(StatusAntrean::Dilewati, $this->service()->panggilUlang($aktif)->status);
+        $this->assertTrue($this->service()->panggilBerikutnya($loket)->is($menunggu));
+    }
+
+    public function test_panggilan_aktif_loket_lain_tidak_memblokir(): void
+    {
+        $loketA = Loket::factory()->create(['kode' => 'DAFTAR']);
+        $loketB = Loket::factory()->create(['kode' => 'DAFTAR2']);
+
+        Antrean::factory()
+            ->diterbitkanOleh($loketA)
+            ->untukLoket($loketA)
+            ->berstatus(StatusAntrean::Dipanggil)
+            ->create([
+                'nomor_urut' => 1,
+                'jumlah_panggil' => 1,
+            ]);
+        $menungguB = Antrean::factory()->diterbitkanOleh($loketB)->create([
+            'nomor_urut' => 2,
+        ]);
+
+        $this->assertTrue($this->service()->panggilBerikutnya($loketB)->is($menungguB));
     }
 
     public function test_panggil_ulang_di_bawah_batas_tetap_dipanggil(): void
@@ -173,6 +307,7 @@ class PanggilanAntreanTest extends TestCase
         $kedua = Antrean::factory()->create(['nomor_urut' => 2]);
 
         $this->service()->panggil($pertama, $loket);
+        $this->service()->selesaikan($pertama);
         $this->service()->panggil($kedua, $loket);
 
         $this->assertTrue($this->service()->sedangDipanggil()->is($kedua));
@@ -187,6 +322,7 @@ class PanggilanAntreanTest extends TestCase
         $b1 = Antrean::factory()->create(['nomor_urut' => 3]);
 
         $this->service()->panggil($a1, $loketA);
+        $this->service()->selesaikan($a1);
         $this->service()->panggil($a2, $loketA);
         $this->service()->panggil($b1, $loketB);
 

@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.12 (27 November 2026)
+Status: Draf v0.13 (30 November 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -77,6 +77,8 @@ Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket 
 
 **BR-10. Pengumuman suara.** Display mengumumkan nomor dan nomor loket tujuan (`Loket 1` atau `Loket 2`) untuk setiap log panggilan baru, sekali per log. Nama lengkap loket tetap tampil di layar. Suara memakai rekaman lokal; tidak ada TTS eksternal. Panggilan lama tidak diputar ulang saat display dibuka. Jika suara belum aktif karena kebijakan autoplay browser, petugas mengaktifkannya sekali lewat tombol di display.
 
+**BR-11. Satu panggilan aktif per loket.** Sebelum sebuah loket memanggil nomor berikutnya, nomor yang sedang dipanggil di loket itu harus selesai atau dilewati, termasuk dilewati karena batas panggil. Aturan ini berlaku per loket; nomor aktif di loket lain tidak memblokir loket yang berbeda.
+
 ## 6. Fitur Fase 1 (termasuk)
 
 Inti (wajib):
@@ -84,9 +86,9 @@ Inti (wajib):
 - F1. Login petugas dan admin
 - F2. Kelola loket (kode, nama, aktif); data awal dua loket: `Loket Pendaftaran 1` (kode `DAFTAR`) dan `Loket Pendaftaran 2` (kode `DAFTAR2`). Menu dipertahankan untuk kemungkinan loket tambahan di masa depan.
 - F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit, jumlah antrean menunggu loket tersebut, dan nama loket penerbit hanya di kartu nomor baru petugas; tidak ada pilihan loket. Tombol Terbitkan dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"`, dan meminta konfirmasi sederhana sebelum menyimpan.
-- F4. Tampilan petugas loket: panggil berikutnya dari antrean loketnya sendiri, panggil ulang, lewati, selesai; hanya untuk nomor yang diterbitkan oleh loket tersebut
+- F4. Tampilan petugas loket: panggil berikutnya dari antrean loketnya sendiri, panggil ulang, lewati, selesai; hanya untuk nomor yang diterbitkan oleh loket tersebut. Loket belum boleh memanggil nomor berikutnya selama nomor yang sedang dipanggil belum selesai atau dilewati (BR-11).
 - F5. Daftar nomor dilewati loket penerbit dengan tombol kembalikan ke antrean loket tersebut
-- F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah dua kartu nomor selanjutnya (satu per loket); kartu tanpa antrean menampilkan `Tidak ada antrean`. Nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Panel informasi umum statis (cara mengambil nomor, pasien umum, dan Mobile JKN) tampil di samping nomor; teksnya bukan data pasien, klasifikasi layanan, prioritas, atau integrasi MJKN.
+- F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah dua kartu nomor selanjutnya (satu per loket); kartu tanpa antrean menampilkan `Tidak ada antrean`. Nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Panel informasi umum statis (cara mengambil nomor, pasien non-MJKN, dan pasien MJKN lewat aplikasi Mobile JKN) tampil di samping nomor; teks hanya edukasi, bukan data pasien, penentu antrean, prioritas, atau integrasi MJKN.
 - F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai) dan ekspor CSV untuk admin
 - F8. Suara panggilan lokal di display: nomor dan nomor loket (`Loket 1` atau `Loket 2`), diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
 - F9. Tabel monitoring antrean hari ini read-only di halaman petugas: nomor, loket penerbit, loket pemanggil, status, dan waktu; tanpa tombol aksi dan tanpa data pasien
@@ -164,7 +166,8 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Petugas Loket Pendaftaran menerbitkan nomor, lalu memanggil nomor berikutnya; layar menampilkan nomor dan nama lengkap loket, dua kartu nomor selanjutnya diperbarui menurut loket, dan suara mengumumkan nomor serta `Loket 1`/`Loket 2`.
 - Petugas loket hanya mengelola nomor yang diterbitkan loketnya; tabel monitoring read-only menampilkan nomor kedua loket tanpa tombol aksi.
 - Admin tidak dapat membuka halaman operator loket.
-- Nomor dipanggil ulang sampai batas: status berubah menjadi dilewati dan tidak ikut dipilih lagi. Panggil ulang yang menjadi dilewati tidak menghasilkan log suara.
+- Nomor dipanggil ulang sampai batas: status berubah menjadi dilewati dan tidak ikut dipilih lagi. Panggil ulang yang menjadi dilewati tidak menghasilkan log suara dan loket boleh memanggil nomor berikutnya.
+- Loket tidak dapat memanggil nomor berikutnya selama nomor yang sedang dipanggil belum selesai atau dilewati; loket lain tetap dapat memanggil nomor miliknya.
 - Nomor dilewati dikembalikan petugas loket: status menjadi menunggu, `loket_id` kosong, nomor tetap dimiliki loket penerbit, dan dipanggil kembali sesuai nomor urutnya.
 - Dua panggilan cepat berturut-turut: display memutar keduanya secara berurutan.
 - Layar display berubah dalam beberapa detik setelah pemanggilan.
@@ -172,7 +175,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - File suara hilang atau rusak: display tetap berjalan dan error tercatat.
 - Halaman operator tanpa login dialihkan ke login; `/display` dapat dibuka tanpa login; `/register` mengembalikan 404.
 - Ekspor CSV menghasilkan riwayat yang benar, termasuk loket pemanggil dan nomor.
-- Tidak ada data poli atau jenis MJKN di sistem.
+- Tidak ada data atau status poli/MJKN di sistem; panel display hanya teks edukasi statis.
 - Setiap panggilan/panggil ulang yang menghasilkan status dipanggil memiliki satu log panggilan; tidak ada log untuk panggil ulang yang menjadi dilewati.
 
 ## 12. Riwayat perubahan
@@ -189,3 +192,4 @@ v0.9 (2026-11-19): urutan pemanggilan antrean global memakai nomor urut terkecil
 v0.10 (2026-11-19): tombol Terbitkan Nomor dinonaktifkan saat permintaan berjalan dan dibatasi pada aksi `terbitkan` lewat `wire:target`.
 v0.11 (2026-11-19): penomoran tetap global, tetapi antrean menjadi milik loket penerbit. Petugas hanya mengelola nomor loketnya, display menampilkan dua kartu nomor selanjutnya, halaman petugas mendapat konfirmasi terbit dan tabel monitoring read-only.
 v0.12 (2026-11-27): akhir pengumuman suara menyebut nomor loket (`Loket 1` atau `Loket 2`) memakai klip digit yang sudah ada; nama lengkap loket tetap tampil di display.
+v0.13 (2026-11-30): panel informasi display memakai istilah Pasien Non-MJKN dan ringkasan MJKN lewat aplikasi Mobile JKN. Sebuah loket hanya boleh memanggil nomor berikutnya setelah nomor yang sedang dipanggil selesai atau dilewati; aturan ini berlaku per loket.

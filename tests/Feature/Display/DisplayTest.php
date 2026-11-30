@@ -146,9 +146,9 @@ class DisplayTest extends TestCase
             ->assertOk()
             ->assertSee('Informasi Antrean')
             ->assertSee('Cara Mengambil Nomor')
-            ->assertSee('Pasien Umum')
+            ->assertSee('Pasien Non-MJKN')
             ->assertSee('Mobile JKN')
-            ->assertSee('BPJS Kesehatan')
+            ->assertSee('Pasien MJKN cukup memperlihatkan hasil pendaftaran pada aplikasi Mobile JKN kepada petugas.')
             ->assertDontSee('NIK')
             ->assertDontSee('prioritas');
     }

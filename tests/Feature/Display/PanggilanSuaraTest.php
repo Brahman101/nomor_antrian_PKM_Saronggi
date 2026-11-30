@@ -61,6 +61,7 @@ class PanggilanSuaraTest extends TestCase
         $service = app(AntreanService::class);
 
         $service->panggil($pertama, $loket);
+        $service->selesaikan($pertama);
         $service->panggil($kedua, $loket);
 
         $komponen->call('periksaPanggilan')

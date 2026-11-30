@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\StatusAntrean;
+use App\Exceptions\NomorMasihDipanggil;
 use App\Models\Antrean;
 use App\Models\Loket;
 use App\Services\AntreanService;
@@ -34,7 +35,14 @@ new #[Layout('layouts.app')] class extends Component
     public function panggilBerikutnya(AntreanService $service): void
     {
         $loket = $this->loket();
-        $antrean = $service->panggilBerikutnya($loket);
+
+        try {
+            $antrean = $service->panggilBerikutnya($loket);
+        } catch (NomorMasihDipanggil $exception) {
+            session()->flash('galat', $exception->getMessage());
+
+            return;
+        }
 
         if ($antrean === null) {
             session()->flash('galat', 'Tidak ada antrean menunggu.');
@@ -237,7 +245,7 @@ new #[Layout('layouts.app')] class extends Component
                 <div class="p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">Antrean Loket Berikutnya</h3>
 
-                    @if ($berikutnya)
+                    @if ($berikutnya && $sedangDipanggil->isEmpty())
                         <div class="text-center space-y-4">
                             <p class="text-sm text-gray-500">Nomor berikutnya</p>
                             <p class="text-6xl font-black text-gray-900">{{ $berikutnya->nomorTampil() }}</p>
@@ -251,7 +259,11 @@ new #[Layout('layouts.app')] class extends Component
                             </x-primary-button>
                         </div>
                     @else
-                        <p class="text-gray-500">Tidak ada antrean menunggu.</p>
+                        @if ($sedangDipanggil->isNotEmpty())
+                            <p class="text-sm text-amber-600">Selesaikan nomor yang sedang dipanggil dulu.</p>
+                        @else
+                            <p class="text-gray-500">Tidak ada antrean menunggu.</p>
+                        @endif
                         <x-primary-button type="button" disabled class="w-full justify-center py-4 text-lg mt-4">
                             Panggil Nomor Berikutnya
                         </x-primary-button>

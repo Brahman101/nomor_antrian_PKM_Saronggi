@@ -34,10 +34,10 @@ return [
             'Jika nomor Anda dipanggil, segera ke loket.',
             'Berhalangan? Beri tahu petugas agar antrean diatur.',
         ],
-        'umum_judul' => 'Pasien Umum',
-        'umum' => 'Pasien umum mengambil nomor di loket pendaftaran. Ikuti arahan petugas.',
+        'umum_judul' => 'Pasien Non-MJKN',
+        'umum' => 'Pasien Non-MJKN mengambil nomor di loket pendaftaran. Ikuti arahan petugas.',
         'mobile_jkn_judul' => 'Mobile JKN',
-        'mobile_jkn' => 'Mobile JKN adalah aplikasi resmi BPJS Kesehatan untuk layanan administrasi dan kesehatan. Pengambilan nomor tetap di loket pendaftaran. Butuh bantuan? Tanyakan ke petugas.',
+        'mobile_jkn' => 'Pasien MJKN cukup memperlihatkan hasil pendaftaran pada aplikasi Mobile JKN kepada petugas.',
     ],
 
     /*

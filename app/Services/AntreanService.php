@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\JenisPanggilan;
 use App\Enums\StatusAntrean;
+use App\Exceptions\NomorMasihDipanggil;
 use App\Models\Antrean;
 use App\Models\Loket;
 use App\Models\Panggilan;
@@ -59,6 +60,12 @@ class AntreanService
     public function panggilBerikutnya(Loket $loket): ?Antrean
     {
         return DB::transaction(function () use ($loket): ?Antrean {
+            $ini = $this->panggilanAktifTerkunci($loket);
+
+            if ($ini !== null) {
+                throw new NomorMasihDipanggil($ini);
+            }
+
             $antrean = Antrean::query()
                 ->where('diterbitkan_oleh_loket_id', $loket->id)
                 ->where('status', StatusAntrean::Menunggu)
@@ -79,6 +86,12 @@ class AntreanService
     public function panggil(Antrean $antrean, Loket $loket): Antrean
     {
         return DB::transaction(function () use ($antrean, $loket): Antrean {
+            $ini = $this->panggilanAktifTerkunci($loket);
+
+            if ($ini !== null && ! $ini->is($antrean)) {
+                throw new NomorMasihDipanggil($ini);
+            }
+
             $antrean = Antrean::query()
                 ->whereKey($antrean->getKey())
                 ->lockForUpdate()
@@ -279,6 +292,17 @@ class AntreanService
             ->where('id', '>', $id)
             ->orderBy('id')
             ->get();
+    }
+
+    private function panggilanAktifTerkunci(Loket $loket): ?Antrean
+    {
+        return Antrean::query()
+            ->where('diterbitkan_oleh_loket_id', $loket->id)
+            ->where('status', StatusAntrean::Dipanggil)
+            ->whereDate('tanggal', now()->toDateString())
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->first();
     }
 
     private function catatPanggilan(Antrean $antrean, JenisPanggilan $jenis, \DateTimeInterface $waktu): void

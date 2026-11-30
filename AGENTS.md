@@ -14,7 +14,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 - Data awal ada dua loket: Loket Pendaftaran 1 (kode `DAFTAR`) dan Loket Pendaftaran 2 (kode `DAFTAR2`). Penomoran harian global, tetapi antrean menjadi milik loket yang menerbitkan. Menu kelola loket tetap tersedia untuk kemungkinan loket tambahan di masa depan.
 - Petugas loket menerbitkan nomor dan memanggil dari antrean loketnya sendiri. Tidak ada peran penerima tamu terpisah.
 - Nomor berupa angka biasa (1, 2, 3, ...), direset setiap hari secara global. Nomor ditampilkan tiga digit (001, 002, ...).
-- Tidak ada data poli, jenis MJKN/non-MJKN, prioritas, atau integrasi SIMPUS. Semua itu ditangani SIMPUS.
+- Tidak ada data atau status poli, MJKN/non-MJKN, prioritas, atau integrasi SIMPUS. Panel display hanya memuat teks edukasi statis; semua keputusan layanan ditangani SIMPUS.
 - Tidak ada cetak nomor dan tidak ada kiosk. Nomor ditampilkan di layar petugas loket.
 - Suara panggilan memakai rekaman lokal di `/display`. Log panggilan dipakai agar setiap panggilan dan panggil ulang diumumkan.
 
@@ -52,6 +52,7 @@ Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset,
 - Nomor tidak memakai prefiks atau format kode. Nomor tampil tiga digit. Batas panggil ulang berada di pengaturan, bukan tertulis mati di kode.
 - Tombol Terbitkan Nomor dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"` agar aksi lain tidak ikut menonaktifkannya, dan memakai konfirmasi sederhana sebelum menyimpan. Tidak memakai nonce.
 - Satu akun petugas hanya terhubung ke satu loket. Petugas loket menerbitkan nomor dan memanggil dari antrean loketnya, tetapi hanya boleh mengelola nomor yang diterbitkan loketnya. Admin tidak mengoperasikan antrean.
+- Sebelum memanggil nomor berikutnya, nomor yang sedang dipanggil di loket itu harus selesai atau dilewati, termasuk dilewati karena batas panggil. Aturan ini berlaku per loket; nomor aktif di loket lain tidak memblokir.
 - Nomor menyimpan loket penerbit di `diterbitkan_oleh_loket_id`. Nama loket penerbit tampil di kartu nomor baru dan tabel monitoring petugas; jangan tampilkan di display, riwayat admin, atau ekspor CSV.
 - Tabel monitoring di halaman petugas bersifat read-only dan menampilkan nomor kedua loket untuk kerja sama; belum ada aksi intervensi lintas loket.
 - Log panggilan dibuat dalam transaksi yang sama dengan perubahan status antrean. Jangan menulis log untuk panggil ulang yang berubah menjadi dilewati.
@@ -79,7 +80,7 @@ Jangan lompat ke langkah berikutnya sebelum langkah yang sedang dikerjakan lulus
 ## Hal yang dilarang
 
 - Menyimpan data identitas pasien (nama, alamat, NIK, nomor BPJS) dalam bentuk apa pun
-- Menambah data poli, jenis MJKN/non-MJKN, prioritas, atau integrasi SIMPUS
+- Menambah data/status poli atau MJKN/non-MJKN, prioritas, atau integrasi SIMPUS
 - Menambah fitur di luar PRD bagian 6, atau mengerjakan hal di bagian 7
 - Menambah cetak nomor atau kiosk tanpa persetujuan pemilik proyek
 - Menambah layanan TTS eksternal/cloud atau paket suara baru tanpa persetujuan pemilik proyek
