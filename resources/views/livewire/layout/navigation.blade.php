@@ -45,6 +45,9 @@ new class extends Component
                         <x-nav-link :href="route('riwayat')" :active="request()->routeIs('riwayat')" wire:navigate>
                             Riwayat
                         </x-nav-link>
+                        <x-nav-link :href="route('kelola-display')" :active="request()->routeIs('kelola-display')" wire:navigate>
+                            Kelola Display
+                        </x-nav-link>
                     @endif
                     <x-nav-link :href="route('display')" target="_blank">
                         Display
@@ -111,6 +114,9 @@ new class extends Component
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('riwayat')" :active="request()->routeIs('riwayat')" wire:navigate>
                     Riwayat
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('kelola-display')" :active="request()->routeIs('kelola-display')" wire:navigate>
+                    Kelola Display
                 </x-responsive-nav-link>
             @endif
             <x-responsive-nav-link :href="route('display')" target="_blank">

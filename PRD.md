@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.13 (30 November 2026)
+Status: Draf v0.15 (1 Desember 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -92,6 +92,7 @@ Inti (wajib):
 - F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai) dan ekspor CSV untuk admin
 - F8. Suara panggilan lokal di display: nomor dan nomor loket (`Loket 1` atau `Loket 2`), diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
 - F9. Tabel monitoring antrean hari ini read-only di halaman petugas: nomor, loket penerbit, loket pemanggil, status, dan waktu; tanpa tombol aksi dan tanpa data pasien
+- F10. Admin mengelola satu poster/flier gambar di layar display: unggah, ganti, atau hapus. Poster hanya gambar statis (JPG/PNG/WebP, maks. 2 MB), bukan pengganti informasi antrean, dan tidak memuat data pasien/prioritas/MJKN. Jika tidak ada poster, slot disembunyikan.
 
 Pendukung:
 
@@ -119,6 +120,7 @@ Pendukung:
 - antrean: id, loket_id (nullable), diterbitkan_oleh_loket_id (nullable), tanggal, nomor_urut, status (menunggu | dipanggil | selesai | dilewati), jumlah_panggil, waktu_antri, waktu_diambil, waktu_dipanggil, waktu_selesai
   - `loket_id` diisi saat nomor dipanggil dan dikosongkan saat nomor dikembalikan ke antrean.
   - `diterbitkan_oleh_loket_id` menyimpan loket penerbit sekaligus pemilik antrean; dipakai untuk isolasi panggilan dan boleh tampil di kartu nomor baru serta tabel monitoring petugas. Tidak ditampilkan di display, riwayat admin, atau CSV.
+- Poster display disimpan sebagai file di disk `public` (`storage/app/public/display/...`) dan path aktifnya disimpan di tabel `pengaturan` dengan kunci `display_poster_path`.
   - Unik: (tanggal, nomor_urut)
   - Nomor yang ditampilkan adalah `nomor_urut` tiga digit; tidak ada kolom kode atau prefiks
 - penomoran_harian: tanggal (primary), nomor_terakhir
@@ -176,6 +178,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Halaman operator tanpa login dialihkan ke login; `/display` dapat dibuka tanpa login; `/register` mengembalikan 404.
 - Ekspor CSV menghasilkan riwayat yang benar, termasuk loket pemanggil dan nomor.
 - Tidak ada data atau status poli/MJKN di sistem; panel display hanya teks edukasi statis.
+- Poster display tampil bila ada file aktif; bila tidak ada, slot poster disembunyikan total tanpa mengganggu informasi antrean.
 - Setiap panggilan/panggil ulang yang menghasilkan status dipanggil memiliki satu log panggilan; tidak ada log untuk panggil ulang yang menjadi dilewati.
 
 ## 12. Riwayat perubahan
@@ -193,3 +196,5 @@ v0.10 (2026-11-19): tombol Terbitkan Nomor dinonaktifkan saat permintaan berjala
 v0.11 (2026-11-19): penomoran tetap global, tetapi antrean menjadi milik loket penerbit. Petugas hanya mengelola nomor loketnya, display menampilkan dua kartu nomor selanjutnya, halaman petugas mendapat konfirmasi terbit dan tabel monitoring read-only.
 v0.12 (2026-11-27): akhir pengumuman suara menyebut nomor loket (`Loket 1` atau `Loket 2`) memakai klip digit yang sudah ada; nama lengkap loket tetap tampil di display.
 v0.13 (2026-11-30): panel informasi display memakai istilah Pasien Non-MJKN dan ringkasan MJKN lewat aplikasi Mobile JKN. Sebuah loket hanya boleh memanggil nomor berikutnya setelah nomor yang sedang dipanggil selesai atau dilewati; aturan ini berlaku per loket.
+v0.14 (2026-12-01): admin dapat mengunggah satu poster/flier gambar untuk layar display. Poster disimpan di disk public, dikelola lewat halaman admin, dan disembunyikan bila tidak ada; bukan pengganti informasi antrean dan tidak memuat data pasien/prioritas/MJKN.
+v0.15 (2026-12-01): poster display memakai setengah tinggi kolom kanan dengan gambar potret tidak dipotong; judul `Informasi Antrean` dan subjudul `Puskesmas Saronggi` dihapus dari layar.

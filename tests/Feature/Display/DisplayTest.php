@@ -144,7 +144,8 @@ class DisplayTest extends TestCase
     {
         $this->get('/display')
             ->assertOk()
-            ->assertSee('Informasi Antrean')
+            ->assertDontSee('Informasi Antrean')
+            ->assertDontSee('>Puskesmas Saronggi</p>', false)
             ->assertSee('Cara Mengambil Nomor')
             ->assertSee('Pasien Non-MJKN')
             ->assertSee('Mobile JKN')
@@ -167,7 +168,7 @@ class DisplayTest extends TestCase
         $this->get('/display')
             ->assertOk()
             ->assertSee('001')
-            ->assertSee('Informasi Antrean')
+            ->assertDontSee('Informasi Antrean')
             ->assertSee('Mobile JKN')
             ->assertDontSee('Diterbitkan di');
     }

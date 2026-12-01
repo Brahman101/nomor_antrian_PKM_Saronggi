@@ -20,11 +20,17 @@ new #[Layout('layouts.display')] class extends Component
     {
         $service = app(AntreanService::class);
 
+        $posterPath = \App\Models\Pengaturan::nilai('display_poster_path');
+        $posterUrl = $posterPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($posterPath)
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($posterPath)
+            : null;
+
         return [
             'panggilan' => $service->sedangDipanggil(),
             'kartu' => $service->nomorMenungguPerLoket(),
             'info' => config('antrean.info_display'),
             'pollDetik' => max(1, (int) config('antrean.poll_detik')),
+            'posterUrl' => $posterUrl,
         ];
     }
 
@@ -130,33 +136,36 @@ new #[Layout('layouts.display')] class extends Component
         </section>
 
         <aside class="min-h-0 overflow-hidden bg-gray-50 px-6 py-6 sm:px-8">
-            <div class="mx-auto flex h-full max-w-3xl flex-col justify-center gap-2 sm:gap-3">
-                <div>
-                    <h2 class="text-xl font-black text-gray-900 sm:text-2xl">{{ $info['judul'] }}</h2>
-                    <p class="mt-0.5 text-xs text-gray-500 sm:text-sm">{{ $info['subjudul'] }}</p>
+            <div class="mx-auto flex h-full max-w-3xl flex-col gap-2 sm:gap-3">
+                @if ($posterUrl)
+                    <section class="flex h-1/2 min-h-0 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                        <img src="{{ $posterUrl }}" alt="Poster pengumuman" class="h-full w-auto max-w-full object-contain">
+                    </section>
+                @endif
+
+                <div class="flex min-h-0 flex-1 flex-col justify-center gap-2 sm:gap-3">
+                    <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                        <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['cara_judul'] }}</h3>
+                        <ol class="mt-2 space-y-1">
+                            @foreach ($info['cara'] as $langkah)
+                                <li class="flex gap-2 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">
+                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-xs font-bold text-white">{{ $loop->iteration }}</span>
+                                    <span>{{ $langkah }}</span>
+                                </li>
+                            @endforeach
+                        </ol>
+                    </section>
+
+                    <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                        <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['umum_judul'] }}</h3>
+                        <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['umum'] }}</p>
+                    </section>
+
+                    <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                        <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['mobile_jkn_judul'] }}</h3>
+                        <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['mobile_jkn'] }}</p>
+                    </section>
                 </div>
-
-                <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
-                    <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['cara_judul'] }}</h3>
-                    <ol class="mt-2 space-y-1">
-                        @foreach ($info['cara'] as $langkah)
-                            <li class="flex gap-2 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">
-                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-xs font-bold text-white">{{ $loop->iteration }}</span>
-                                <span>{{ $langkah }}</span>
-                            </li>
-                        @endforeach
-                    </ol>
-                </section>
-
-                <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
-                    <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['umum_judul'] }}</h3>
-                    <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['umum'] }}</p>
-                </section>
-
-                <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
-                    <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['mobile_jkn_judul'] }}</h3>
-                    <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['mobile_jkn'] }}</p>
-                </section>
             </div>
         </aside>
     </div>

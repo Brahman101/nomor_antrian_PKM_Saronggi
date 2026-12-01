@@ -26,6 +26,10 @@ Route::get('riwayat/ekspor', EksporRiwayatController::class)
     ->middleware(['auth', 'verified', 'peran:admin'])
     ->name('riwayat.ekspor');
 
+Volt::route('kelola-display', 'kelola-display')
+    ->middleware(['auth', 'verified', 'peran:admin'])
+    ->name('kelola-display');
+
 Volt::route('loket', 'loket')
     ->middleware(['auth', 'verified', 'peran:petugas'])
     ->name('loket');

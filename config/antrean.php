@@ -24,8 +24,6 @@ return [
     'poll_detik' => (int) env('ANTREAN_POLL_DETIK', 3),
 
     'info_display' => [
-        'judul' => 'Informasi Antrean',
-        'subjudul' => 'Puskesmas Saronggi',
         'cara_judul' => 'Cara Mengambil Nomor',
         'cara' => [
             'Ambil nomor di loket pendaftaran.',

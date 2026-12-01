@@ -50,6 +50,7 @@ composer install --no-dev --optimize-autoloader
 npm ci
 npm run build
 php artisan migrate --force
+php artisan storage:link
 php artisan db:seed --class=DataAwalSeeder
 php artisan antrean:buat-admin
 php artisan antrean:buat-petugas --loket=DAFTAR
@@ -77,6 +78,7 @@ php artisan optimize
 - Buka `https://<domain>/suara/angka/1.mp3` dan `https://<domain>/suara/angka/2.mp3` di browser; kedua berkas harus dapat diputar. Ganti `<domain>` dengan domain produksi.
 - Jika tetap sunyi, buka DevTools browser dan periksa konsol untuk pesan `[SuaraAntrean]`, lalu periksa `storage/logs/laravel.log`.
 - Periksa `storage/logs/laravel.log`; tidak boleh ada error 500 atau kegagalan audio.
+- Login admin: halaman Kelola Display dapat mengunggah, mengganti, dan menghapus poster; `/display` menampilkan poster saat ada dan menyembunyikan slot saat tidak ada.
 - Pastikan hanya ada loket `DAFTAR` dan `DAFTAR2`:
 
 ```bash
@@ -96,5 +98,6 @@ php artisan tinker --execute="dump(App\\Models\\User::query()->pluck('email')->a
 - Suara hanya memakai rekaman lokal di `public/suara/`; tidak ada TTS eksternal.
 - Suara panggilan memakai `public/suara/kata/loket.mp3` lalu `public/suara/angka/1.mp3` untuk `DAFTAR` atau `public/suara/angka/2.mp3` untuk `DAFTAR2`. Klip `public/suara/kata/pendaftaran.mp3` dan `public/suara/kata/pengaduan.mp3` tidak dipakai dan boleh dihapus.
 - Cadangkan database secara berkala. Riwayat antrean dan log panggilan tidak dipangkas otomatis pada versi ini.
+- Poster display disimpan di `storage/app/public/display/`; pastikan folder ini ikut cadangan/deploy dan `php artisan storage:link` sudah dijalankan.
 - Jika loket tambahan ditambahkan, sediakan klip suara dan mapping loket sebelum dipakai.
 - Halaman operator wajib diakses lewat HTTPS dan tidak boleh dibuka tanpa login.
