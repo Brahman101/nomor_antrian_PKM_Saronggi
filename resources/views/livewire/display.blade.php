@@ -90,7 +90,7 @@ new #[Layout('layouts.display')] class extends Component
     </div>
 
     <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[3fr_2fr]">
-        <section class="relative flex flex-col items-center justify-center border-b border-gray-200 px-8 py-10 text-center lg:border-b-0 lg:border-r">
+        <section class="relative flex flex-col items-center border-b border-gray-200 px-8 py-10 text-center lg:border-b-0 lg:border-r">
             <div class="absolute right-6 top-6 z-20 flex flex-col items-end gap-1">
                 <button
                     id="tombol-suara"
@@ -110,31 +110,33 @@ new #[Layout('layouts.display')] class extends Component
                 </p>
             </div>
 
-            @if ($panggilan)
-                <p class="text-xl font-bold uppercase tracking-[0.35em] text-indigo-700 sm:text-2xl">Sedang Dipanggil</p>
-                <p class="mt-4 text-[clamp(7rem,18vw,15rem)] font-black leading-none text-indigo-700">{{ $panggilan->nomorTampil() }}</p>
-                <p class="mt-4 text-3xl font-bold text-gray-900 sm:text-4xl">{{ $panggilan->loket?->nama ?? '—' }}</p>
-            @else
-                <p class="text-4xl font-semibold text-gray-400 sm:text-5xl">Belum ada panggilan hari ini</p>
-            @endif
+            <div class="flex w-full flex-1 flex-col items-center justify-center">
+                @if ($panggilan)
+                    <p class="text-xl font-bold uppercase tracking-[0.35em] text-indigo-700 sm:text-2xl">Sedang Dipanggil</p>
+                    <p class="mt-4 text-[clamp(7rem,18vw,15rem)] font-black leading-none text-indigo-700">{{ $panggilan->nomorTampil() }}</p>
+                    <p class="mt-4 text-3xl font-bold text-gray-900 sm:text-4xl">{{ $panggilan->loket?->nama ?? '—' }}</p>
+                @else
+                    <p class="text-4xl font-semibold text-gray-400 sm:text-5xl">Belum ada panggilan hari ini</p>
+                @endif
 
-            <div class="mt-8 w-full max-w-4xl">
-                <p class="text-sm font-bold uppercase tracking-[0.25em] text-indigo-700 sm:text-base">Nomor Selanjutnya</p>
-                <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    @foreach ($kartu as $baris)
-                        <div class="rounded-2xl bg-indigo-50 px-5 py-4 text-center ring-1 ring-indigo-100">
-                            <p class="text-sm font-semibold text-gray-700 sm:text-base">{{ $baris['loket']->nama }}</p>
-                            @if ($baris['antrean'])
-                                <p class="mt-2 text-5xl font-black leading-none text-indigo-700 sm:text-6xl">{{ $baris['antrean']->nomorTampil() }}</p>
-                            @else
-                                <p class="mt-2 text-xl font-semibold text-gray-500 sm:text-2xl">Tidak ada antrean</p>
-                            @endif
-                        </div>
-                    @endforeach
+                <div class="mt-8 w-full max-w-4xl">
+                    <p class="text-sm font-bold uppercase tracking-[0.25em] text-indigo-700 sm:text-base">Nomor Selanjutnya</p>
+                    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        @foreach ($kartu as $baris)
+                            <div class="rounded-2xl bg-indigo-50 px-5 py-4 text-center ring-1 ring-indigo-100">
+                                <p class="text-sm font-semibold text-gray-700 sm:text-base">{{ $baris['loket']->nama }}</p>
+                                @if ($baris['antrean'])
+                                    <p class="mt-2 text-5xl font-black leading-none text-indigo-700 sm:text-6xl">{{ $baris['antrean']->nomorTampil() }}</p>
+                                @else
+                                    <p class="mt-2 text-xl font-semibold text-gray-500 sm:text-2xl">Tidak ada antrean</p>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </div>
 
-            <section class="mt-4 w-full max-w-4xl rounded-xl bg-indigo-50 p-3 text-left ring-1 ring-indigo-100 sm:p-4">
+            <section class="mt-4 w-full max-w-4xl shrink-0 rounded-xl bg-indigo-50 p-3 text-left ring-1 ring-indigo-100 sm:p-4">
                 <h3 class="text-sm font-bold text-indigo-700 sm:text-base">{{ $info['cara_judul'] }}</h3>
                 <ol class="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($info['cara'] as $langkah)
@@ -155,13 +157,13 @@ new #[Layout('layouts.display')] class extends Component
                     </section>
                 @endif
 
-                <div class="grid shrink-0 grid-cols-2 gap-2 sm:gap-3">
-                    <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                <div class="flex shrink-0 items-stretch justify-between gap-2 sm:gap-3">
+                    <section class="w-[48%] rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
                         <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['umum_judul'] }}</h3>
                         <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['umum'] }}</p>
                     </section>
 
-                    <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
+                    <section class="w-[48%] rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
                         <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['mobile_jkn_judul'] }}</h3>
                         <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['mobile_jkn'] }}</p>
                     </section>

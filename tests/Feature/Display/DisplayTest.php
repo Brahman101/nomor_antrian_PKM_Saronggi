@@ -150,6 +150,8 @@ class DisplayTest extends TestCase
             ->assertSee('Pasien Non-MJKN')
             ->assertSee('Mobile JKN')
             ->assertSeeInOrder(['Nomor Selanjutnya', 'Cara Mengambil Nomor', 'Pasien Non-MJKN', 'Mobile JKN'])
+            ->assertSee('flex w-full flex-1 flex-col items-center justify-center', false)
+            ->assertDontSee('relative flex flex-col items-center justify-center border-b', false)
             ->assertSee('Pasien MJKN cukup memperlihatkan hasil pendaftaran pada aplikasi Mobile JKN kepada petugas.')
             ->assertDontSee('NIK')
             ->assertDontSee('prioritas');
