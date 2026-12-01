@@ -108,8 +108,10 @@ class KelolaPosterDisplayTest extends TestCase
             ->assertOk()
             ->assertSee('Poster pengumuman', false)
             ->assertSee('storage/'.$path, false)
-            ->assertSee('flex h-1/2 min-h-0 shrink-0 items-center justify-center', false)
+            ->assertSee('flex min-h-0 flex-1 items-center justify-center', false)
             ->assertSee('h-full w-auto max-w-full object-contain', false)
+            ->assertSee('flex shrink-0 flex-col gap-2 sm:gap-3', false)
+            ->assertDontSee('h-1/2', false)
             ->assertDontSee('max-h-[36vh]', false);
     }
 

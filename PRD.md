@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.15 (1 Desember 2026)
+Status: Draf v0.16 (1 Desember 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -198,3 +198,4 @@ v0.12 (2026-11-27): akhir pengumuman suara menyebut nomor loket (`Loket 1` atau 
 v0.13 (2026-11-30): panel informasi display memakai istilah Pasien Non-MJKN dan ringkasan MJKN lewat aplikasi Mobile JKN. Sebuah loket hanya boleh memanggil nomor berikutnya setelah nomor yang sedang dipanggil selesai atau dilewati; aturan ini berlaku per loket.
 v0.14 (2026-12-01): admin dapat mengunggah satu poster/flier gambar untuk layar display. Poster disimpan di disk public, dikelola lewat halaman admin, dan disembunyikan bila tidak ada; bukan pengganti informasi antrean dan tidak memuat data pasien/prioritas/MJKN.
 v0.15 (2026-12-01): poster display memakai setengah tinggi kolom kanan dengan gambar potret tidak dipotong; judul `Informasi Antrean` dan subjudul `Puskesmas Saronggi` dihapus dari layar.
+v0.16 (2026-12-01): tinggi poster disesuaikan agar panel informasi tidak terpotong. Info memakai tinggi alaminya, poster mengisi sisa tinggi kolom kanan dan gambar tetap penuh tinggi slotnya tanpa crop.

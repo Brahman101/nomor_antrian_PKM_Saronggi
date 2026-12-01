@@ -136,14 +136,14 @@ new #[Layout('layouts.display')] class extends Component
         </section>
 
         <aside class="min-h-0 overflow-hidden bg-gray-50 px-6 py-6 sm:px-8">
-            <div class="mx-auto flex h-full max-w-3xl flex-col gap-2 sm:gap-3">
+            <div class="mx-auto flex h-full max-w-3xl flex-col justify-center gap-2 sm:gap-3">
                 @if ($posterUrl)
-                    <section class="flex h-1/2 min-h-0 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                    <section class="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
                         <img src="{{ $posterUrl }}" alt="Poster pengumuman" class="h-full w-auto max-w-full object-contain">
                     </section>
                 @endif
 
-                <div class="flex min-h-0 flex-1 flex-col justify-center gap-2 sm:gap-3">
+                <div class="flex shrink-0 flex-col gap-2 sm:gap-3">
                     <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
                         <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['cara_judul'] }}</h3>
                         <ol class="mt-2 space-y-1">
