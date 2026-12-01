@@ -133,6 +133,18 @@ new #[Layout('layouts.display')] class extends Component
                     @endforeach
                 </div>
             </div>
+
+            <section class="mt-4 w-full max-w-4xl rounded-xl bg-indigo-50 p-3 text-left ring-1 ring-indigo-100 sm:p-4">
+                <h3 class="text-sm font-bold text-indigo-700 sm:text-base">{{ $info['cara_judul'] }}</h3>
+                <ol class="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($info['cara'] as $langkah)
+                        <li class="flex gap-2 text-[clamp(0.8rem,1.3vh,1rem)] leading-snug text-gray-700">
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-xs font-bold text-white">{{ $loop->iteration }}</span>
+                            <span>{{ $langkah }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
         </section>
 
         <aside class="min-h-0 overflow-hidden bg-gray-50 px-6 py-6 sm:px-8">
@@ -143,19 +155,7 @@ new #[Layout('layouts.display')] class extends Component
                     </section>
                 @endif
 
-                <div class="flex shrink-0 flex-col gap-2 sm:gap-3">
-                    <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
-                        <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['cara_judul'] }}</h3>
-                        <ol class="mt-2 space-y-1">
-                            @foreach ($info['cara'] as $langkah)
-                                <li class="flex gap-2 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">
-                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-700 text-xs font-bold text-white">{{ $loop->iteration }}</span>
-                                    <span>{{ $langkah }}</span>
-                                </li>
-                            @endforeach
-                        </ol>
-                    </section>
-
+                <div class="grid shrink-0 grid-cols-2 gap-2 sm:gap-3">
                     <section class="rounded-xl bg-white p-3 shadow-sm ring-1 ring-gray-200 sm:p-4">
                         <h3 class="text-base font-bold text-indigo-700 sm:text-lg">{{ $info['umum_judul'] }}</h3>
                         <p class="mt-1 text-[clamp(0.8rem,1.5vh,1rem)] leading-snug text-gray-700">{{ $info['umum'] }}</p>

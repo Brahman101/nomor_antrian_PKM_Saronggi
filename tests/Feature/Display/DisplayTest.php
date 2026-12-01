@@ -149,6 +149,7 @@ class DisplayTest extends TestCase
             ->assertSee('Cara Mengambil Nomor')
             ->assertSee('Pasien Non-MJKN')
             ->assertSee('Mobile JKN')
+            ->assertSeeInOrder(['Nomor Selanjutnya', 'Cara Mengambil Nomor', 'Pasien Non-MJKN', 'Mobile JKN'])
             ->assertSee('Pasien MJKN cukup memperlihatkan hasil pendaftaran pada aplikasi Mobile JKN kepada petugas.')
             ->assertDontSee('NIK')
             ->assertDontSee('prioritas');
@@ -170,6 +171,7 @@ class DisplayTest extends TestCase
             ->assertSee('001')
             ->assertDontSee('Informasi Antrean')
             ->assertSee('Mobile JKN')
+            ->assertSeeInOrder(['Sedang Dipanggil', '001', 'Nomor Selanjutnya', 'Cara Mengambil Nomor', 'Pasien Non-MJKN', 'Mobile JKN'])
             ->assertDontSee('Diterbitkan di');
     }
 }

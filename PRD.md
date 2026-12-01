@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.16 (1 Desember 2026)
+Status: Draf v0.17 (1 Desember 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -88,7 +88,7 @@ Inti (wajib):
 - F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit, jumlah antrean menunggu loket tersebut, dan nama loket penerbit hanya di kartu nomor baru petugas; tidak ada pilihan loket. Tombol Terbitkan dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"`, dan meminta konfirmasi sederhana sebelum menyimpan.
 - F4. Tampilan petugas loket: panggil berikutnya dari antrean loketnya sendiri, panggil ulang, lewati, selesai; hanya untuk nomor yang diterbitkan oleh loket tersebut. Loket belum boleh memanggil nomor berikutnya selama nomor yang sedang dipanggil belum selesai atau dilewati (BR-11).
 - F5. Daftar nomor dilewati loket penerbit dengan tombol kembalikan ke antrean loket tersebut
-- F6. Layar display ruang tunggu: satu panggilan besar berisi nomor dan nama loket, ditambah dua kartu nomor selanjutnya (satu per loket); kartu tanpa antrean menampilkan `Tidak ada antrean`. Nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Panel informasi umum statis (cara mengambil nomor, pasien non-MJKN, dan pasien MJKN lewat aplikasi Mobile JKN) tampil di samping nomor; teks hanya edukasi, bukan data pasien, penentu antrean, prioritas, atau integrasi MJKN.
+- F6. Layar display ruang tunggu dua kolom. Kolom kiri menampilkan satu panggilan besar berisi nomor dan nama loket, dua kartu nomor selanjutnya (satu per loket; kartu kosong menampilkan `Tidak ada antrean`), dan panel ringkas `Cara Mengambil Nomor` di bawahnya. Kolom kanan menampilkan poster/flier gambar sebagai elemen utama, dengan kartu `Pasien Non-MJKN` dan `Mobile JKN` bersandingan dalam satu baris di bawahnya. Slot poster disembunyikan bila tidak ada poster. Nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Teks informasi hanya edukasi, bukan data pasien, penentu antrean, prioritas, atau integrasi MJKN.
 - F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai) dan ekspor CSV untuk admin
 - F8. Suara panggilan lokal di display: nomor dan nomor loket (`Loket 1` atau `Loket 2`), diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
 - F9. Tabel monitoring antrean hari ini read-only di halaman petugas: nomor, loket penerbit, loket pemanggil, status, dan waktu; tanpa tombol aksi dan tanpa data pasien
@@ -199,3 +199,4 @@ v0.13 (2026-11-30): panel informasi display memakai istilah Pasien Non-MJKN dan 
 v0.14 (2026-12-01): admin dapat mengunggah satu poster/flier gambar untuk layar display. Poster disimpan di disk public, dikelola lewat halaman admin, dan disembunyikan bila tidak ada; bukan pengganti informasi antrean dan tidak memuat data pasien/prioritas/MJKN.
 v0.15 (2026-12-01): poster display memakai setengah tinggi kolom kanan dengan gambar potret tidak dipotong; judul `Informasi Antrean` dan subjudul `Puskesmas Saronggi` dihapus dari layar.
 v0.16 (2026-12-01): tinggi poster disesuaikan agar panel informasi tidak terpotong. Info memakai tinggi alaminya, poster mengisi sisa tinggi kolom kanan dan gambar tetap penuh tinggi slotnya tanpa crop.
+v0.17 (2026-12-01): `Cara Mengambil Nomor` dipindahkan ke kolom kiri setelah kartu nomor selanjutnya. Kolom kanan terfokus pada poster; info `Pasien Non-MJKN` dan `Mobile JKN` jadi satu baris di bawah poster agar gambar lebih besar dan mudah dibaca.

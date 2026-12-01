@@ -58,7 +58,7 @@ Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset,
 - Tabel monitoring di halaman petugas bersifat read-only dan menampilkan nomor kedua loket untuk kerja sama; belum ada aksi intervensi lintas loket.
 - Log panggilan dibuat dalam transaksi yang sama dengan perubahan status antrean. Jangan menulis log untuk panggil ulang yang berubah menjadi dilewati.
 - Display hanya memutar log panggilan baru. Jangan memutar ulang panggilan lama saat display dibuka atau dimuat ulang.
-- Layar display menampilkan satu panggilan besar (nomor + loket) dan dua kartu nomor selanjutnya, satu per loket; kartu kosong menampilkan `Tidak ada antrean`. Suara hanya diputar di display dan diakhiri nomor loket (`Loket 1`/`Loket 2`) memakai klip digit yang sudah ada.
+- Layar display memakai dua kolom: kiri berisi satu panggilan besar (nomor + loket), dua kartu nomor selanjutnya (satu per loket; kosong menampilkan `Tidak ada antrean`), dan panel ringkas `Cara Mengambil Nomor`; kanan terfokus pada poster dengan kartu `Pasien Non-MJKN` dan `Mobile JKN` satu baris di bawahnya, dan slot poster disembunyikan bila tidak ada. Suara hanya diputar di display dan diakhiri nomor loket (`Loket 1`/`Loket 2`) memakai klip digit yang sudah ada.
 - Nama tabel dan kolom mengikuti PRD bagian 8. Antarmuka berbahasa Indonesia.
 - Zona waktu Asia/Jakarta; reset harian berdasarkan tanggal lokal.
 - Gunakan komponen dan konvensi bawaan Laravel; hindari paket tambahan kecuali benar-benar perlu, dan sebutkan alasannya.
