@@ -16,7 +16,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 - Petugas loket menerbitkan nomor dan memanggil dari antrean loketnya sendiri. Tidak ada peran penerima tamu terpisah.
 - Nomor berupa angka biasa (1, 2, 3, ...), direset setiap hari secara global. Nomor ditampilkan tiga digit (001, 002, ...).
 - Tidak ada data atau status poli, MJKN/non-MJKN, prioritas, atau integrasi SIMPUS. Panel display hanya memuat teks edukasi statis; semua keputusan layanan ditangani SIMPUS.
-- Tidak ada cetak nomor dan tidak ada kiosk. Nomor ditampilkan di layar petugas loket.
+- Cetak tiket demo memakai tombol dan dialog cetak browser dengan CSS sempit pada printer biasa; tidak ada cetak otomatis dan tidak ada kiosk. Nomor tetap ditampilkan di layar petugas loket.
 - Suara panggilan memakai rekaman lokal di `/display`. Log panggilan dipakai agar setiap panggilan dan panggil ulang diumumkan.
 
 ## Stack
@@ -52,10 +52,10 @@ Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset,
 - Penerbitan nomor aman dari nomor ganda: gunakan transaksi database dengan penguncian baris `penomoran_harian` (lockForUpdate) dan batasan unik (tanggal, nomor_urut).
 - Nomor tidak memakai prefiks atau format kode. Nomor tampil tiga digit. Batas panggil ulang berada di pengaturan, bukan tertulis mati di kode.
 - Tombol Terbitkan Nomor dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"` agar aksi lain tidak ikut menonaktifkannya, dan memakai konfirmasi sederhana sebelum menyimpan. Tidak memakai nonce.
-- Satu akun petugas hanya terhubung ke satu loket. Petugas loket menerbitkan nomor dan memanggil dari antrean loketnya, tetapi hanya boleh mengelola nomor yang diterbitkan loketnya. Admin tidak mengoperasikan antrean.
+- Satu akun petugas hanya terhubung ke satu loket. Petugas loket menerbitkan nomor, mencetak tiket, dan memanggil dari antrean loketnya, tetapi hanya boleh mengelola nomor yang diterbitkan loketnya. Admin tidak mengoperasikan antrean, tetapi dapat mencetak ulang tiket dari riwayat.
 - Sebelum memanggil nomor berikutnya, nomor yang sedang dipanggil di loket itu harus selesai atau dilewati, termasuk dilewati karena batas panggil. Aturan ini berlaku per loket; nomor aktif di loket lain tidak memblokir.
-- Nomor menyimpan loket penerbit di `diterbitkan_oleh_loket_id`. Nama loket penerbit tampil di kartu nomor baru dan tabel monitoring petugas; jangan tampilkan di display, riwayat admin, atau ekspor CSV.
-- Tabel monitoring di halaman petugas bersifat read-only dan menampilkan nomor kedua loket untuk kerja sama; belum ada aksi intervensi lintas loket.
+- Nomor menyimpan loket penerbit di `diterbitkan_oleh_loket_id`. Nama loket penerbit tampil di kartu nomor baru dan tabel monitoring petugas; jangan tampilkan di display, riwayat admin, atau ekspor CSV. Tiket cetak boleh memuat nomor, tanggal/jam terbit, nama loket penerbit, dan teks edukasi menunggu panggilan; tidak boleh memuat data pasien/poli/MJKN/prioritas.
+- Tabel monitoring di halaman petugas bersifat read-only dan menampilkan nomor kedua loket untuk kerja sama; belum ada aksi intervensi lintas loket. Hanya tautan Cetak Tiket untuk nomor milik loket petugas yang boleh tersedia di tabel ini.
 - Log panggilan dibuat dalam transaksi yang sama dengan perubahan status antrean. Jangan menulis log untuk panggil ulang yang berubah menjadi dilewati.
 - Display hanya memutar log panggilan baru. Jangan memutar ulang panggilan lama saat display dibuka atau dimuat ulang.
 - Layar display memakai dua kolom: kiri berisi satu panggilan besar (nomor + loket) dan dua kartu nomor selanjutnya (satu per loket; kosong menampilkan `Tidak ada antrean`) di bagian tengah, dengan panel ringkas `Cara Mengambil Nomor` paling bawah; kanan terfokus pada poster dengan kartu `Pasien Non-MJKN` di ujung kiri dan `Mobile JKN` di ujung kanan dalam satu baris di bawahnya, dan slot poster disembunyikan bila tidak ada. Suara hanya diputar di display dan diakhiri nomor loket (`Loket 1`/`Loket 2`) memakai klip digit yang sudah ada.
@@ -83,7 +83,7 @@ Jangan lompat ke langkah berikutnya sebelum langkah yang sedang dikerjakan lulus
 - Menyimpan data identitas pasien (nama, alamat, NIK, nomor BPJS) dalam bentuk apa pun
 - Menambah data/status poli atau MJKN/non-MJKN, prioritas, atau integrasi SIMPUS
 - Menambah fitur di luar PRD bagian 6, atau mengerjakan hal di bagian 7
-- Menambah cetak nomor atau kiosk tanpa persetujuan pemilik proyek
+- Menambah cetak otomatis, kiosk, paket print/PDF eksternal, atau mengubah tiket menjadi media data pasien/MJKN/prioritas tanpa persetujuan pemilik proyek
 - Menambah layanan TTS eksternal/cloud atau paket suara baru tanpa persetujuan pemilik proyek
 - Mengubah aturan bisnis di PRD tanpa persetujuan pemilik proyek
 - Menghapus, melonggarkan, atau melewati tes agar lulus

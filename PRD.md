@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.18 (1 Desember 2026)
+Status: Draf v0.19 (1 Desember 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -39,8 +39,8 @@ Tujuan:
 
 | Peran | Kebutuhan |
 | --- | --- |
-| Petugas loket Pendaftaran | Menerbitkan nomor dari antrean global, melihat jumlah antrean menunggu, memanggil nomor berikutnya, memanggil ulang, melewati, menyelesaikan, dan mengembalikan nomor dilewati; tidak memilih loket |
-| Admin | Mengelola loket, riwayat, ekspor, dan akun lewat command; belum ada UI manajemen pengguna |
+| Petugas loket Pendaftaran | Menerbitkan nomor dari antrean global, mencetak tiket nomor baru dan mencetak ulang tiket milik loketnya, melihat jumlah antrean menunggu, memanggil nomor berikutnya, memanggil ulang, melewati, menyelesaikan, dan mengembalikan nomor dilewati; tidak memilih loket |
+| Admin | Mengelola loket, riwayat, ekspor, akun lewat command, dan mencetak ulang tiket dari riwayat; belum ada UI manajemen pengguna |
 | Pasien | Mengambil nomor, melihat layar ruang tunggu, mendengar panggilan |
 
 Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket dan tidak mengoperasikan antrean.
@@ -49,8 +49,8 @@ Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket 
 
 1. Pasien datang ke Loket Pendaftaran.
 2. Petugas loket menerbitkan nomor lewat sistem. Tidak ada pilihan loket.
-3. Sistem menampilkan nomor yang baru diterbitkan dalam format tiga digit. Petugas memberitahukan nomor kepada pasien. Tidak ada cetak nomor.
-4. Pasien menunggu di ruang tunggu.
+3. Sistem menampilkan nomor yang baru diterbitkan dalam format tiga digit. Petugas memberitahukan nomor kepada pasien dan dapat mencetak tiket demo lewat tombol Cetak Tiket. Tiket boleh tidak dicetak; mencetak tidak mengubah status antrean. Tidak ada cetak otomatis dan tidak ada kiosk.
+4. Pasien menunggu di ruang tunggu dengan tiket (bila dicetak) atau nomor yang diberitahukan petugas.
 5. Petugas loket memanggil nomor berikutnya dari antrean global. Sistem menetapkan loket pemanggil. Nomor dan nama loket tampil di layar dan diumumkan lewat suara.
 6. Pasien menuju loket dan dilayani sesuai SOP pasien baru atau pasien lama. Petugas menandai selesai.
 7. Langkah identitas, keluhan, SIMPUS, kartu berobat, rekam medis, distribusi klaster, tujuan poli, dan status MJKN dilakukan di luar sistem ini.
@@ -71,7 +71,7 @@ Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket 
 
 **BR-7. Tanpa prioritas dan tanpa poli.** Tidak ada prioritas MJKN, lansia, ibu hamil, atau darurat di sistem ini. Tidak ada data poli tujuan. Semua itu menjadi kewenangan SIMPUS.
 
-**BR-8. Isolasi panggilan.** Petugas loket hanya dapat melihat nomor menunggu, memanggil berikutnya, memanggil ulang, melewati, menyelesaikan, atau mengembalikan nomor yang diterbitkan oleh loketnya. Tabel monitoring read-only di halaman petugas menampilkan seluruh nomor hari ini untuk kerja sama antarloket, tanpa tombol aksi. Admin dapat melihat riwayat dan ekspor tanpa mengoperasikan antrean.
+**BR-8. Isolasi panggilan.** Petugas loket hanya dapat melihat nomor menunggu, memanggil berikutnya, memanggil ulang, melewati, menyelesaikan, atau mengembalikan nomor yang diterbitkan oleh loketnya. Tabel monitoring read-only di halaman petugas menampilkan seluruh nomor hari ini untuk kerja sama antarloket, tanpa tombol aksi antrean; tautan Cetak Tiket hanya untuk nomor milik loket petugas. Admin dapat melihat riwayat, mencetak ulang tiket, dan mengekspor tanpa mengoperasikan antrean.
 
 **BR-9. Log panggilan.** Setiap panggilan atau panggil ulang yang menghasilkan status dipanggil menulis satu baris log panggilan yang tidak diubah: antrean, loket, nomor, jumlah panggilan, jenis, dan waktu. Panggil ulang yang melewati batas dan mengubah status menjadi dilewati tidak menulis log panggilan. Log dipakai display untuk mengumumkan setiap panggilan secara berurutan, termasuk panggilan yang terjadi cepat berturut-turut.
 
@@ -79,20 +79,23 @@ Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket 
 
 **BR-11. Satu panggilan aktif per loket.** Sebelum sebuah loket memanggil nomor berikutnya, nomor yang sedang dipanggil di loket itu harus selesai atau dilewati, termasuk dilewati karena batas panggil. Aturan ini berlaku per loket; nomor aktif di loket lain tidak memblokir loket yang berbeda.
 
+**BR-12. Cetak tiket demo.** Tiket dapat dicetak lewat tombol Cetak Tiket memakai dialog cetak browser dengan CSS sempit; tidak ada cetak otomatis atau kiosk. Tiket hanya memuat nomor tiga digit, tanggal dan jam terbit, nama loket penerbit, serta teks edukasi menunggu panggilan; tanpa data identitas, poli, MJKN, atau prioritas. Petugas hanya dapat mencetak tiket antrean yang diterbitkan loketnya; admin dapat mencetak ulang dari riwayat. Cetak ulang tersedia dari kartu nomor baru, riwayat admin, dan baris monitoring milik loket petugas. Mencetak atau mencetak ulang tidak mengubah status antrean dan tidak menulis log panggilan.
+
 ## 6. Fitur Fase 1 (termasuk)
 
 Inti (wajib):
 
 - F1. Login petugas dan admin
 - F2. Kelola loket (kode, nama, aktif); data awal dua loket: `Loket Pendaftaran 1` (kode `DAFTAR`) dan `Loket Pendaftaran 2` (kode `DAFTAR2`). Menu dipertahankan untuk kemungkinan loket tambahan di masa depan.
-- F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit, jumlah antrean menunggu loket tersebut, dan nama loket penerbit hanya di kartu nomor baru petugas; tidak ada pilihan loket. Tombol Terbitkan dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"`, dan meminta konfirmasi sederhana sebelum menyimpan.
+- F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit, jumlah antrean menunggu loket tersebut, dan nama loket penerbit hanya di kartu nomor baru petugas; tidak ada pilihan loket. Tombol Terbitkan dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"`, dan meminta konfirmasi sederhana sebelum menyimpan. Kartu nomor baru menyediakan tombol Cetak Tiket (BR-12).
 - F4. Tampilan petugas loket: panggil berikutnya dari antrean loketnya sendiri, panggil ulang, lewati, selesai; hanya untuk nomor yang diterbitkan oleh loket tersebut. Loket belum boleh memanggil nomor berikutnya selama nomor yang sedang dipanggil belum selesai atau dilewati (BR-11).
 - F5. Daftar nomor dilewati loket penerbit dengan tombol kembalikan ke antrean loket tersebut
 - F6. Layar display ruang tunggu dua kolom. Kolom kiri menampilkan satu panggilan besar berisi nomor dan nama loket serta dua kartu nomor selanjutnya (satu per loket; kartu kosong menampilkan `Tidak ada antrean`) di bagian tengah, dengan panel ringkas `Cara Mengambil Nomor` diposisikan paling bawah. Kolom kanan menampilkan poster/flier gambar sebagai elemen utama, dengan kartu `Pasien Non-MJKN` di ujung kiri dan kartu `Mobile JKN` di ujung kanan dalam satu baris di bawah poster. Slot poster disembunyikan bila tidak ada poster. Nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Teks informasi hanya edukasi, bukan data pasien, penentu antrean, prioritas, atau integrasi MJKN.
-- F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai) dan ekspor CSV untuk admin
+- F7. Riwayat antrean (nomor, loket pemanggil, waktu ambil, waktu dipanggil, waktu selesai), tautan cetak ulang tiket, dan ekspor CSV untuk admin
 - F8. Suara panggilan lokal di display: nomor dan nomor loket (`Loket 1` atau `Loket 2`), diputar setiap panggil dan panggil ulang, dengan tombol aktifkan suara dan batas backlog
-- F9. Tabel monitoring antrean hari ini read-only di halaman petugas: nomor, loket penerbit, loket pemanggil, status, dan waktu; tanpa tombol aksi dan tanpa data pasien
+- F9. Tabel monitoring antrean hari ini read-only di halaman petugas: nomor, loket penerbit, loket pemanggil, status, dan waktu; tanpa tombol aksi antrean dan tanpa data pasien. Tautan Cetak Tiket hanya tersedia untuk nomor milik loket petugas.
 - F10. Admin mengelola satu poster/flier gambar di layar display: unggah, ganti, atau hapus. Poster hanya gambar statis (JPG/PNG/WebP, maks. 2 MB), bukan pengganti informasi antrean, dan tidak memuat data pasien/prioritas/MJKN. Jika tidak ada poster, slot disembunyikan.
+- F11. Cetak tiket antrean demo: tombol Cetak Tiket pada kartu nomor baru, serta cetak ulang dari riwayat admin dan tabel monitoring petugas untuk nomor milik loketnya. Tiket memakai dialog cetak browser dengan CSS sempit, printer biasa, tanpa paket tambahan, dan tanpa data pasien/prioritas/MJKN.
 
 Pendukung:
 
@@ -107,7 +110,7 @@ Pendukung:
 - Data identitas pasien, rekam medis, farmasi, pembayaran
 - Langkah SOP pasien baru/lama di luar antrean: KTP/KK, keluhan, NIK, entry SIMPUS, kartu berobat, distribusi rekam medis, dan klaster tujuan
 - Integrasi SIMPUS/MJKN, data poli, dan prioritas MJKN
-- Kiosk mandiri, cetak nomor, notifikasi WhatsApp/SMS, aplikasi mobile
+- Kiosk mandiri, cetak otomatis tanpa tombol, notifikasi WhatsApp/SMS, aplikasi mobile
 - Suara panggilan berbasis layanan TTS eksternal/cloud dan teks berjalan
 - Pembuatan rekaman suara oleh sistem; rekaman disediakan manual
 - Laporan analitik lengkap
@@ -119,7 +122,7 @@ Pendukung:
   - Data awal: `DAFTAR` / `Loket Pendaftaran 1`, `DAFTAR2` / `Loket Pendaftaran 2`
 - antrean: id, loket_id (nullable), diterbitkan_oleh_loket_id (nullable), tanggal, nomor_urut, status (menunggu | dipanggil | selesai | dilewati), jumlah_panggil, waktu_antri, waktu_diambil, waktu_dipanggil, waktu_selesai
   - `loket_id` diisi saat nomor dipanggil dan dikosongkan saat nomor dikembalikan ke antrean.
-  - `diterbitkan_oleh_loket_id` menyimpan loket penerbit sekaligus pemilik antrean; dipakai untuk isolasi panggilan dan boleh tampil di kartu nomor baru serta tabel monitoring petugas. Tidak ditampilkan di display, riwayat admin, atau CSV.
+  - `diterbitkan_oleh_loket_id` menyimpan loket penerbit sekaligus pemilik antrean; dipakai untuk isolasi panggilan dan boleh tampil di kartu nomor baru, tabel monitoring petugas, dan tiket. Tidak ditampilkan di display, tabel riwayat admin, atau CSV.
 - Poster display disimpan sebagai file di disk `public` (`storage/app/public/display/...`) dan path aktifnya disimpan di tabel `pengaturan` dengan kunci `display_poster_path`.
   - Unik: (tanggal, nomor_urut)
   - Nomor yang ditampilkan adalah `nomor_urut` tiga digit; tidak ada kolom kode atau prefiks
@@ -142,7 +145,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Layar display memperbarui diri tanpa interaksi (polling 2 sampai 3 detik pada versi awal; interval dapat diatur).
 - Antarmuka berbahasa Indonesia, sederhana, tombol besar, mudah dipakai petugas yang sibuk.
 - Halaman operator tidak boleh dapat diakses tanpa login dan wajib melalui HTTPS. Registrasi mandiri dinonaktifkan; akun dibuat oleh pengelola.
-- Tidak ada cetak nomor dan tidak ada kiosk. Nomor ditampilkan di layar petugas loket dan diberitahukan kepada pasien.
+- Cetak tiket demo memakai dialog cetak browser dan CSS sempit pada printer biasa; tidak ada cetak otomatis dan tidak ada kiosk. Nomor tetap ditampilkan di layar petugas loket dan dapat diberitahukan kepada pasien tanpa tiket.
 - Zona waktu Asia/Jakarta; reset harian berdasarkan tanggal lokal.
 - Suara memakai file rekaman lokal yang disajikan sebagai aset statis; tidak bergantung pada layanan TTS eksternal.
 - Browser modern mensyaratkan interaksi pengguna sebelum audio diputar. Display menyediakan tombol Aktifkan Suara dan menyimpan preferensi di perangkat.
@@ -155,7 +158,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 2. Penyedia hosting, kepemilikan akun/domain, dan sumber anggaran biaya berulang?
 3. Apakah internet puskesmas stabil dan apakah ada koneksi cadangan?
 4. Apakah admin memerlukan UI manajemen akun, atau command sudah cukup?
-5. Apakah nanti diperlukan cetak nomor atau kiosk mandiri? Untuk sekarang tidak termasuk.
+5. Apakah cetak tiket demo akan diganti printer thermal atau kiosk mandiri di masa depan? Untuk sekarang cetak tiket memakai printer biasa lewat browser; kiosk tetap tidak termasuk.
 6. Berapa lama log panggilan disimpan, dan apakah perlu pemangkasan otomatis?
 7. Apakah batas backlog suara (default 10 menit atau 20 panggilan) sudah sesuai?
 
@@ -166,7 +169,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Hari berganti: nomor kembali ke 001.
 - Nomor menunggu dipanggil sesuai nomor urut terkecil di antara nomor yang diterbitkan loket tersebut; nomor dilewati tidak ikut dipilih.
 - Petugas Loket Pendaftaran menerbitkan nomor, lalu memanggil nomor berikutnya; layar menampilkan nomor dan nama lengkap loket, dua kartu nomor selanjutnya diperbarui menurut loket, dan suara mengumumkan nomor serta `Loket 1`/`Loket 2`.
-- Petugas loket hanya mengelola nomor yang diterbitkan loketnya; tabel monitoring read-only menampilkan nomor kedua loket tanpa tombol aksi.
+- Petugas loket hanya mengelola nomor yang diterbitkan loketnya; tabel monitoring read-only menampilkan nomor kedua loket tanpa tombol aksi antrean, dengan tautan Cetak Tiket hanya untuk nomor milik loketnya.
 - Admin tidak dapat membuka halaman operator loket.
 - Nomor dipanggil ulang sampai batas: status berubah menjadi dilewati dan tidak ikut dipilih lagi. Panggil ulang yang menjadi dilewati tidak menghasilkan log suara dan loket boleh memanggil nomor berikutnya.
 - Loket tidak dapat memanggil nomor berikutnya selama nomor yang sedang dipanggil belum selesai atau dilewati; loket lain tetap dapat memanggil nomor miliknya.
@@ -177,6 +180,9 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - File suara hilang atau rusak: display tetap berjalan dan error tercatat.
 - Halaman operator tanpa login dialihkan ke login; `/display` dapat dibuka tanpa login; `/register` mengembalikan 404.
 - Ekspor CSV menghasilkan riwayat yang benar, termasuk loket pemanggil dan nomor.
+- Setelah nomor diterbitkan, tombol Cetak Tiket membuka tiket berisi nomor, tanggal/jam terbit, nama loket penerbit, dan teks menunggu panggilan; tiket tidak memuat data pasien/poli/MJKN/prioritas.
+- Petugas hanya dapat membuka tiket yang diterbitkan loketnya; admin dapat membuka tiket dari riwayat; tamu dialihkan ke login.
+- Cetak ulang dari riwayat admin dan monitoring petugas tidak mengubah status antrean serta tidak menulis log panggilan.
 - Tidak ada data atau status poli/MJKN di sistem; panel display hanya teks edukasi statis.
 - Poster display tampil bila ada file aktif; bila tidak ada, slot poster disembunyikan total tanpa mengganggu informasi antrean.
 - Setiap panggilan/panggil ulang yang menghasilkan status dipanggil memiliki satu log panggilan; tidak ada log untuk panggil ulang yang menjadi dilewati.
@@ -201,3 +207,4 @@ v0.15 (2026-12-01): poster display memakai setengah tinggi kolom kanan dengan ga
 v0.16 (2026-12-01): tinggi poster disesuaikan agar panel informasi tidak terpotong. Info memakai tinggi alaminya, poster mengisi sisa tinggi kolom kanan dan gambar tetap penuh tinggi slotnya tanpa crop.
 v0.17 (2026-12-01): `Cara Mengambil Nomor` dipindahkan ke kolom kiri setelah kartu nomor selanjutnya. Kolom kanan terfokus pada poster; info `Pasien Non-MJKN` dan `Mobile JKN` jadi satu baris di bawah poster agar gambar lebih besar dan mudah dibaca.
 v0.18 (2026-12-01): nomor dan kartu selanjutnya tetap di tengah kolom kiri, panel `Cara Mengambil Nomor` diposisikan paling bawah. Kartu `Pasien Non-MJKN` dan `Mobile JKN` ditempatkan di ujung kiri dan ujung kanan kolom kanan dalam satu baris.
+v0.19 (2026-12-01): cetak tiket antrean demo disetujui memakai tombol dan dialog cetak browser dengan CSS sempit pada printer biasa. Tiket hanya memuat nomor, tanggal/jam terbit, loket penerbit, dan teks edukasi; cetak ulang tersedia dari kartu nomor baru, riwayat admin, dan monitoring petugas untuk nomor milik loketnya. Cetak otomatis dan kiosk tetap di luar cakupan.
