@@ -18,7 +18,7 @@ class RiwayatAntreanTest extends TestCase
         $loket = Loket::factory()->create(['kode' => 'DAFTAR', 'nama' => 'Loket Pendaftaran']);
         $penerbit = Loket::factory()->create(['kode' => 'DAFTAR2', 'nama' => 'Loket Penerbit Rahasia']);
 
-        Antrean::factory()->untukLoket($loket)->berstatus(StatusAntrean::Selesai)->create([
+        $antrean = Antrean::factory()->untukLoket($loket)->berstatus(StatusAntrean::Selesai)->create([
             'tanggal' => '2026-11-09',
             'nomor_urut' => 7,
             'diterbitkan_oleh_loket_id' => $penerbit->id,
@@ -41,6 +41,8 @@ class RiwayatAntreanTest extends TestCase
             ->assertSee('08:20:00')
             ->assertSee('08:25:00')
             ->assertSee(route('riwayat.ekspor'))
+            ->assertSee('Cetak Tiket')
+            ->assertSee(route('antrean.tiket', $antrean))
             ->assertDontSee('Diterbitkan di')
             ->assertDontSee('Loket Penerbit Rahasia');
     }

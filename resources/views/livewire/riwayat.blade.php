@@ -45,7 +45,8 @@ new #[Layout('layouts.app')] class extends Component
                                 <th class="py-2 pr-4">Status</th>
                                 <th class="py-2 pr-4">Waktu Ambil</th>
                                 <th class="py-2 pr-4">Waktu Dipanggil</th>
-                                <th class="py-2">Waktu Selesai</th>
+                                <th class="py-2 pr-4">Waktu Selesai</th>
+                                <th class="py-2">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -57,11 +58,21 @@ new #[Layout('layouts.app')] class extends Component
                                     <td class="py-2 pr-4 text-gray-700">{{ ucfirst($antrean->status->value) }}</td>
                                     <td class="py-2 pr-4 text-gray-700">{{ $antrean->waktu_diambil?->format('H:i:s') ?? '-' }}</td>
                                     <td class="py-2 pr-4 text-gray-700">{{ $antrean->waktu_dipanggil?->format('H:i:s') ?? '-' }}</td>
-                                    <td class="py-2 text-gray-700">{{ $antrean->waktu_selesai?->format('H:i:s') ?? '-' }}</td>
+                                    <td class="py-2 pr-4 text-gray-700">{{ $antrean->waktu_selesai?->format('H:i:s') ?? '-' }}</td>
+                                    <td class="py-2">
+                                        <a
+                                            href="{{ route('antrean.tiket', $antrean) }}"
+                                            target="_blank"
+                                            rel="noopener"
+                                            class="font-semibold text-indigo-600 hover:underline"
+                                        >
+                                            Cetak Tiket
+                                        </a>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="py-4 text-center text-gray-500">Belum ada riwayat antrean.</td>
+                                    <td colspan="8" class="py-4 text-center text-gray-500">Belum ada riwayat antrean.</td>
                                 </tr>
                             @endforelse
                         </tbody>
