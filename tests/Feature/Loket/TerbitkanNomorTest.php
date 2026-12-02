@@ -63,6 +63,19 @@ class TerbitkanNomorTest extends TestCase
             ->assertSee('Diterbitkan di Loket Pendaftaran');
     }
 
+    public function test_kartu_nomor_baru_menyediakan_tombol_cetak_tiket(): void
+    {
+        $this->actingAs($this->petugas());
+
+        $komponen = Volt::test('loket')->call('terbitkan');
+        $nomorBaru = $komponen->get('nomorBaru');
+
+        $komponen
+            ->assertSee('Cetak Tiket')
+            ->assertSee(route('antrean.tiket', $nomorBaru))
+            ->assertSee('target="_blank"', false);
+    }
+
     public function test_penomoran_global_berurutan(): void
     {
         $this->actingAs($this->petugas());
