@@ -257,11 +257,11 @@ class HalamanLoketTest extends TestCase
 
     public function test_monitoring_menampilkan_antrean_hari_ini_secara_read_only(): void
     {
-        Antrean::factory()->diterbitkanOleh($this->loketLain)->create([
+        $milikLoketLain = Antrean::factory()->diterbitkanOleh($this->loketLain)->create([
             'nomor_urut' => 1,
             'waktu_antri' => now()->setTime(8, 5),
         ]);
-        Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dipanggil)->create([
+        $milikLoketSendiri = Antrean::factory()->diterbitkanOleh($this->loket)->untukLoket($this->loketLain)->berstatus(StatusAntrean::Dipanggil)->create([
             'nomor_urut' => 2,
             'waktu_antri' => now()->setTime(8, 10),
         ]);
@@ -280,6 +280,9 @@ class HalamanLoketTest extends TestCase
             ->assertSee('002')
             ->assertSee('menunggu')
             ->assertSee('dipanggil')
+            ->assertSee('Cetak Tiket')
+            ->assertSee(route('antrean.tiket', $milikLoketSendiri))
+            ->assertDontSee(route('antrean.tiket', $milikLoketLain))
             ->assertDontSee('003');
     }
 }

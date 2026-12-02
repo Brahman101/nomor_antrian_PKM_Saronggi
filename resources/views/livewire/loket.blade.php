@@ -333,7 +333,8 @@ new #[Layout('layouts.app')] class extends Component
                                 <th class="py-2 pr-4">Loket Penerbit</th>
                                 <th class="py-2 pr-4">Loket Pemanggil</th>
                                 <th class="py-2 pr-4">Status</th>
-                                <th class="py-2">Waktu</th>
+                                <th class="py-2 pr-4">Waktu</th>
+                                <th class="py-2">Tiket</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -343,11 +344,25 @@ new #[Layout('layouts.app')] class extends Component
                                     <td class="py-2 pr-4 text-gray-700">{{ $antrean->penerbit?->nama ?? '—' }}</td>
                                     <td class="py-2 pr-4 text-gray-700">{{ $antrean->loket?->nama ?? '—' }}</td>
                                     <td class="py-2 pr-4 text-gray-700">{{ $antrean->status->value }}</td>
-                                    <td class="py-2 text-gray-700">{{ $antrean->waktu_antri?->format('H:i') ?? '-' }}</td>
+                                    <td class="py-2 pr-4 text-gray-700">{{ $antrean->waktu_antri?->format('H:i') ?? '-' }}</td>
+                                    <td class="py-2">
+                                        @if ($antrean->diterbitkan_oleh_loket_id === $loket->id)
+                                            <a
+                                                href="{{ route('antrean.tiket', $antrean) }}"
+                                                target="_blank"
+                                                rel="noopener"
+                                                class="font-semibold text-indigo-600 hover:underline"
+                                            >
+                                                Cetak Tiket
+                                            </a>
+                                        @else
+                                            <span class="text-gray-400">—</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-4 text-center text-gray-500">Belum ada antrean hari ini.</td>
+                                    <td colspan="6" class="py-4 text-center text-gray-500">Belum ada antrean hari ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
