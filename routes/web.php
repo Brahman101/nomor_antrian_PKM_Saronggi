@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CetakTiketAntreanController;
 use App\Http\Controllers\EksporRiwayatController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
@@ -25,6 +26,10 @@ Volt::route('riwayat', 'riwayat')
 Route::get('riwayat/ekspor', EksporRiwayatController::class)
     ->middleware(['auth', 'verified', 'peran:admin'])
     ->name('riwayat.ekspor');
+
+Route::get('antrean/{antrean}/tiket', CetakTiketAntreanController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('antrean.tiket');
 
 Volt::route('kelola-display', 'kelola-display')
     ->middleware(['auth', 'verified', 'peran:admin'])
