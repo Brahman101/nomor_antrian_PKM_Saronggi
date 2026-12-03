@@ -5,13 +5,23 @@ namespace Tests\Feature\Display;
 use App\Enums\StatusAntrean;
 use App\Models\Antrean;
 use App\Models\Loket;
+use App\Models\Pengaturan;
 use App\Services\AntreanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DisplayTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+    }
 
     public function test_halaman_display_dapat_diakses_tanpa_login(): void
     {
@@ -175,5 +185,43 @@ class DisplayTest extends TestCase
             ->assertSee('Mobile JKN')
             ->assertSeeInOrder(['Sedang Dipanggil', '001', 'Nomor Selanjutnya', 'Cara Mengambil Nomor', 'Pasien Non-MJKN', 'Mobile JKN'])
             ->assertDontSee('Diterbitkan di');
+    }
+
+    public function test_display_memulihkan_poster_jika_path_db_kosong_tapi_file_ada(): void
+    {
+        $path = UploadedFile::fake()->image('poster.jpg')->store('display', 'public');
+
+        $this->get('/display')
+            ->assertOk()
+            ->assertSee('Poster pengumuman', false)
+            ->assertSee('storage/'.$path, false);
+
+        $this->assertSame($path, Pengaturan::nilai('display_poster_path'));
+    }
+
+    public function test_display_memulihkan_poster_terbaru_jika_ada_beberapa_file(): void
+    {
+        $disk = Storage::disk('public');
+        $lama = UploadedFile::fake()->image('lama.jpg')->store('display', 'public');
+        $baru = UploadedFile::fake()->image('baru.jpg')->store('display', 'public');
+
+        touch($disk->path($lama), now()->subDay()->getTimestamp());
+        touch($disk->path($baru), now()->getTimestamp());
+
+        $this->get('/display')
+            ->assertOk()
+            ->assertSee('storage/'.$baru, false)
+            ->assertDontSee('storage/'.$lama, false);
+
+        $this->assertSame($baru, Pengaturan::nilai('display_poster_path'));
+    }
+
+    public function test_display_tidak_memulihkan_poster_jika_folder_display_kosong(): void
+    {
+        $this->get('/display')
+            ->assertOk()
+            ->assertDontSee('Poster pengumuman', false);
+
+        $this->assertSame('', Pengaturan::nilai('display_poster_path'));
     }
 }

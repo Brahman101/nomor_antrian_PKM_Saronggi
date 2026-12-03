@@ -99,5 +99,6 @@ php artisan tinker --execute="dump(App\\Models\\User::query()->pluck('email')->a
 - Suara panggilan memakai `public/suara/kata/loket.mp3` lalu `public/suara/angka/1.mp3` untuk `DAFTAR` atau `public/suara/angka/2.mp3` untuk `DAFTAR2`. Klip `public/suara/kata/pendaftaran.mp3` dan `public/suara/kata/pengaduan.mp3` tidak dipakai dan boleh dihapus.
 - Cadangkan database secara berkala. Riwayat antrean dan log panggilan tidak dipangkas otomatis pada versi ini.
 - Poster display disimpan di `storage/app/public/display/`; pastikan folder ini ikut cadangan/deploy dan `php artisan storage:link` sudah dijalankan.
+- Setelah reset database di lingkungan pengembangan, poster dipulihkan otomatis dari file terbaru di folder `display` saat `/display` atau halaman Kelola Display dibuka. Jangan menghapus file di folder itu kecuali memang ingin menghapus poster.
 - Jika loket tambahan ditambahkan, sediakan klip suara dan mapping loket sebelum dipakai.
 - Halaman operator wajib diakses lewat HTTPS dan tidak boleh dibuka tanpa login.

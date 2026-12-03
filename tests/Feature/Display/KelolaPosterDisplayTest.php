@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Display;
 
+use App\Models\Loket;
 use App\Models\Pengaturan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,6 +46,7 @@ class KelolaPosterDisplayTest extends TestCase
             ->assertHasNoErrors();
 
         $lama = Pengaturan::nilai('display_poster_path');
+        $fileLain = UploadedFile::fake()->image('sisa.jpg')->store('display', 'public');
 
         Volt::test('kelola-display')
             ->set('poster', UploadedFile::fake()->image('baru.png'))
@@ -54,6 +56,7 @@ class KelolaPosterDisplayTest extends TestCase
         $baru = Pengaturan::nilai('display_poster_path');
         $this->assertNotSame($lama, $baru);
         Storage::disk('public')->assertMissing($lama);
+        Storage::disk('public')->assertMissing($fileLain);
         Storage::disk('public')->assertExists($baru);
     }
 
@@ -61,6 +64,7 @@ class KelolaPosterDisplayTest extends TestCase
     {
         Storage::fake('public');
         $path = UploadedFile::fake()->image('poster.jpg')->store('display', 'public');
+        $fileLain = UploadedFile::fake()->image('lama.jpg')->store('display', 'public');
         Pengaturan::create(['kunci' => 'display_poster_path', 'nilai' => $path]);
         $this->actingAs($this->admin());
 
@@ -70,6 +74,7 @@ class KelolaPosterDisplayTest extends TestCase
 
         $this->assertSame('', Pengaturan::nilai('display_poster_path'));
         Storage::disk('public')->assertMissing($path);
+        Storage::disk('public')->assertMissing($fileLain);
     }
 
     public function test_poster_harus_gambar_dengan_tipe_dan_ukuran_valid(): void
@@ -92,7 +97,7 @@ class KelolaPosterDisplayTest extends TestCase
     {
         $this->get('/kelola-display')->assertRedirect('/login');
 
-        $petugas = User::factory()->petugas(\App\Models\Loket::factory()->create())->create();
+        $petugas = User::factory()->petugas(Loket::factory()->create())->create();
         $this->actingAs($petugas);
 
         $this->get('/kelola-display')->assertForbidden();
@@ -119,6 +124,8 @@ class KelolaPosterDisplayTest extends TestCase
 
     public function test_display_menyembunyikan_slot_poster_jika_tidak_ada(): void
     {
+        Storage::fake('public');
+
         $this->get('/display')
             ->assertOk()
             ->assertDontSee('Poster pengumuman', false);

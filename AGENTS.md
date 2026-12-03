@@ -12,7 +12,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 
 - Sistem hanya mengurus antrean loket Pendaftaran Puskesmas Saronggi.
 - Data awal ada dua loket: Loket Pendaftaran 1 (kode `DAFTAR`) dan Loket Pendaftaran 2 (kode `DAFTAR2`). Penomoran harian global, tetapi antrean menjadi milik loket yang menerbitkan. Menu kelola loket tetap tersedia untuk kemungkinan loket tambahan di masa depan.
-- Admin dapat mengelola satu poster/flier gambar untuk display lewat halaman admin. Poster hanya gambar statis di disk public; bila tidak ada, slot disembunyikan. Poster bukan data pasien dan bukan penentu antrean/prioritas/MJKN.
+- Admin dapat mengelola satu poster/flier gambar untuk display lewat halaman admin. Poster hanya gambar statis di disk public; bila tidak ada, slot disembunyikan. Jika referensi path di pengaturan hilang atau tidak valid, poster dipulihkan dari file gambar terbaru di folder `display`; hapus poster lewat admin menghapus semua file poster agar tidak dipulihkan lagi. Poster bukan data pasien dan bukan penentu antrean/prioritas/MJKN.
 - Petugas loket menerbitkan nomor dan memanggil dari antrean loketnya sendiri. Tidak ada peran penerima tamu terpisah.
 - Nomor berupa angka biasa (1, 2, 3, ...), direset setiap hari secara global. Nomor ditampilkan tiga digit (001, 002, ...).
 - Tidak ada data atau status poli, MJKN/non-MJKN, prioritas, atau integrasi SIMPUS. Panel display hanya memuat teks edukasi statis; semua keputusan layanan ditangani SIMPUS.

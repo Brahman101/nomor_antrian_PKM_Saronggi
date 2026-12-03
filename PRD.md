@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.19 (1 Desember 2026)
+Status: Draf v0.20 (3 Desember 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -124,6 +124,8 @@ Pendukung:
   - `loket_id` diisi saat nomor dipanggil dan dikosongkan saat nomor dikembalikan ke antrean.
   - `diterbitkan_oleh_loket_id` menyimpan loket penerbit sekaligus pemilik antrean; dipakai untuk isolasi panggilan dan boleh tampil di kartu nomor baru, tabel monitoring petugas, dan tiket. Tidak ditampilkan di display, tabel riwayat admin, atau CSV.
 - Poster display disimpan sebagai file di disk `public` (`storage/app/public/display/...`) dan path aktifnya disimpan di tabel `pengaturan` dengan kunci `display_poster_path`.
+  - Bila path aktif kosong atau file-nya tidak ada, sistem memakai file gambar terbaru di folder `display` lalu menyimpan kembali path-nya. Ini memulihkan poster setelah reset database tanpa menghidupkan kembali poster yang sudah dihapus admin.
+  - Menghapus poster lewat admin menghapus semua file gambar poster di folder `display` dan baris pengaturan, sehingga poster tidak dipulihkan otomatis.
   - Unik: (tanggal, nomor_urut)
   - Nomor yang ditampilkan adalah `nomor_urut` tiga digit; tidak ada kolom kode atau prefiks
 - penomoran_harian: tanggal (primary), nomor_terakhir
@@ -184,7 +186,7 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Petugas hanya dapat membuka tiket yang diterbitkan loketnya; admin dapat membuka tiket dari riwayat; tamu dialihkan ke login.
 - Cetak ulang dari riwayat admin dan monitoring petugas tidak mengubah status antrean serta tidak menulis log panggilan.
 - Tidak ada data atau status poli/MJKN di sistem; panel display hanya teks edukasi statis.
-- Poster display tampil bila ada file aktif; bila tidak ada, slot poster disembunyikan total tanpa mengganggu informasi antrean.
+- Poster display tampil bila ada file aktif; bila referensi path hilang setelah reset database, poster dipulihkan dari file gambar terbaru di folder `display`. Bila folder kosong atau poster dihapus admin, slot poster disembunyikan total tanpa mengganggu informasi antrean.
 - Setiap panggilan/panggil ulang yang menghasilkan status dipanggil memiliki satu log panggilan; tidak ada log untuk panggil ulang yang menjadi dilewati.
 
 ## 12. Riwayat perubahan
@@ -208,3 +210,4 @@ v0.16 (2026-12-01): tinggi poster disesuaikan agar panel informasi tidak terpoto
 v0.17 (2026-12-01): `Cara Mengambil Nomor` dipindahkan ke kolom kiri setelah kartu nomor selanjutnya. Kolom kanan terfokus pada poster; info `Pasien Non-MJKN` dan `Mobile JKN` jadi satu baris di bawah poster agar gambar lebih besar dan mudah dibaca.
 v0.18 (2026-12-01): nomor dan kartu selanjutnya tetap di tengah kolom kiri, panel `Cara Mengambil Nomor` diposisikan paling bawah. Kartu `Pasien Non-MJKN` dan `Mobile JKN` ditempatkan di ujung kiri dan ujung kanan kolom kanan dalam satu baris.
 v0.19 (2026-12-01): cetak tiket antrean demo disetujui memakai tombol dan dialog cetak browser dengan CSS sempit pada printer biasa. Tiket hanya memuat nomor, tanggal/jam terbit, loket penerbit, dan teks edukasi; cetak ulang tersedia dari kartu nomor baru, riwayat admin, dan monitoring petugas untuk nomor milik loketnya. Cetak otomatis dan kiosk tetap di luar cakupan.
+v0.20 (2026-12-03): poster display dipulihkan otomatis dari file gambar terbaru di folder `display` bila path di pengaturan hilang atau tidak valid, sehingga poster bertahan setelah reset database. Hapus poster lewat admin menghapus semua file poster agar tidak dipulihkan kembali.

@@ -20,8 +20,8 @@ new #[Layout('layouts.display')] class extends Component
     {
         $service = app(AntreanService::class);
 
-        $posterPath = \App\Models\Pengaturan::nilai('display_poster_path');
-        $posterUrl = $posterPath !== '' && \Illuminate\Support\Facades\Storage::disk('public')->exists($posterPath)
+        $posterPath = \App\Models\Pengaturan::posterDisplay();
+        $posterUrl = $posterPath !== null
             ? \Illuminate\Support\Facades\Storage::disk('public')->url($posterPath)
             : null;
 

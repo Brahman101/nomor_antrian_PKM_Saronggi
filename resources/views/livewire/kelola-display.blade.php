@@ -14,12 +14,11 @@ new #[Layout('layouts.app')] class extends Component
 
     public function with(): array
     {
-        $path = Pengaturan::nilai('display_poster_path');
-        $ada = $path !== '' && Storage::disk('public')->exists($path);
+        $path = Pengaturan::posterDisplay();
 
         return [
-            'posterPath' => $ada ? $path : null,
-            'posterUrl' => $ada ? Storage::disk('public')->url($path) : null,
+            'posterPath' => $path,
+            'posterUrl' => $path !== null ? Storage::disk('public')->url($path) : null,
         ];
     }
 
@@ -29,7 +28,7 @@ new #[Layout('layouts.app')] class extends Component
             'poster' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $pathLama = Pengaturan::nilai('display_poster_path');
+        $disk = Storage::disk('public');
         $pathBaru = $this->poster->store('display', 'public');
 
         Pengaturan::query()->updateOrCreate(
@@ -37,9 +36,10 @@ new #[Layout('layouts.app')] class extends Component
             ['nilai' => $pathBaru, 'deskripsi' => 'Path poster yang ditampilkan di layar display.'],
         );
 
-        if ($pathLama !== '' && $pathLama !== $pathBaru && Storage::disk('public')->exists($pathLama)) {
-            Storage::disk('public')->delete($pathLama);
-        }
+        collect($disk->files('display'))
+            ->filter(fn (string $file) => preg_match('/\.(jpe?g|png|webp)$/i', $file) === 1)
+            ->reject(fn (string $file) => $file === $pathBaru)
+            ->each(fn (string $file) => $disk->delete($file));
 
         $this->reset('poster');
         session()->flash('sukses', 'Poster display tersimpan.');
@@ -47,11 +47,11 @@ new #[Layout('layouts.app')] class extends Component
 
     public function hapus(): void
     {
-        $path = Pengaturan::nilai('display_poster_path');
+        $disk = Storage::disk('public');
 
-        if ($path !== '' && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
+        collect($disk->files('display'))
+            ->filter(fn (string $file) => preg_match('/\.(jpe?g|png|webp)$/i', $file) === 1)
+            ->each(fn (string $file) => $disk->delete($file));
 
         Pengaturan::query()->where('kunci', 'display_poster_path')->delete();
         $this->reset('poster');
