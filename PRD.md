@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.20 (3 Desember 2026)
+Status: Draf v0.21 (3 Desember 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -79,7 +79,7 @@ Satu akun petugas hanya terhubung ke satu loket. Admin tidak terhubung ke loket 
 
 **BR-11. Satu panggilan aktif per loket.** Sebelum sebuah loket memanggil nomor berikutnya, nomor yang sedang dipanggil di loket itu harus selesai atau dilewati, termasuk dilewati karena batas panggil. Aturan ini berlaku per loket; nomor aktif di loket lain tidak memblokir loket yang berbeda.
 
-**BR-12. Cetak tiket demo.** Tiket dapat dicetak lewat tombol Cetak Tiket memakai dialog cetak browser dengan CSS sempit; tidak ada cetak otomatis atau kiosk. Tiket hanya memuat nomor tiga digit, tanggal dan jam terbit, nama loket penerbit, serta teks edukasi menunggu panggilan; tanpa data identitas, poli, MJKN, atau prioritas. Petugas hanya dapat mencetak tiket antrean yang diterbitkan loketnya; admin dapat mencetak ulang dari riwayat. Cetak ulang tersedia dari kartu nomor baru, riwayat admin, dan baris monitoring milik loket petugas. Mencetak atau mencetak ulang tidak mengubah status antrean dan tidak menulis log panggilan.
+**BR-12. Cetak tiket demo.** Tiket dapat dicetak lewat tombol Cetak Tiket memakai dialog cetak browser dengan CSS sempit; tidak ada cetak otomatis atau kiosk. Tiket hanya memuat nomor tiga digit, tanggal dan jam terbit, nama loket penerbit, serta teks edukasi menunggu panggilan; tanpa data identitas, poli, MJKN, atau prioritas. Petugas hanya dapat mencetak tiket antrean yang diterbitkan loketnya; admin dapat mencetak ulang dari riwayat. Cetak ulang tersedia dari kartu nomor baru, riwayat admin, dan baris monitoring milik loket petugas. Mencetak atau mencetak ulang tidak mengubah status antrean dan tidak menulis log panggilan. Kartu nomor baru menampilkan peringatan lembut agar nomor dicetak atau diserahkan ke pasien sebelum memanggil nomor berikutnya. Petugas dapat menekan tombol `Sudah Diserahkan` sebagai bypass manual, termasuk saat printer bermasalah. Peringatan dan status penyerahan hanya berlaku untuk nomor baru yang sedang tampil, tidak memblokir Terbitkan/Panggil, tidak mengubah status antrean, dan bukan audit trail.
 
 ## 6. Fitur Fase 1 (termasuk)
 
@@ -87,7 +87,7 @@ Inti (wajib):
 
 - F1. Login petugas dan admin
 - F2. Kelola loket (kode, nama, aktif); data awal dua loket: `Loket Pendaftaran 1` (kode `DAFTAR`) dan `Loket Pendaftaran 2` (kode `DAFTAR2`). Menu dipertahankan untuk kemungkinan loket tambahan di masa depan.
-- F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit, jumlah antrean menunggu loket tersebut, dan nama loket penerbit hanya di kartu nomor baru petugas; tidak ada pilihan loket. Tombol Terbitkan dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"`, dan meminta konfirmasi sederhana sebelum menyimpan. Kartu nomor baru menyediakan tombol Cetak Tiket (BR-12).
+- F3. Terbitkan nomor oleh petugas loket di halaman loket: tampilkan nomor baru tiga digit, jumlah antrean menunggu loket tersebut, dan nama loket penerbit hanya di kartu nomor baru petugas; tidak ada pilihan loket. Tombol Terbitkan dinonaktifkan selama permintaan, memakai `wire:target="terbitkan"`, dan meminta konfirmasi sederhana sebelum menyimpan. Kartu nomor baru menyediakan tombol Cetak Tiket dan peringatan lembut penyerahan dengan tombol Sudah Diserahkan (BR-12).
 - F4. Tampilan petugas loket: panggil berikutnya dari antrean loketnya sendiri, panggil ulang, lewati, selesai; hanya untuk nomor yang diterbitkan oleh loket tersebut. Loket belum boleh memanggil nomor berikutnya selama nomor yang sedang dipanggil belum selesai atau dilewati (BR-11).
 - F5. Daftar nomor dilewati loket penerbit dengan tombol kembalikan ke antrean loket tersebut
 - F6. Layar display ruang tunggu dua kolom. Kolom kiri menampilkan satu panggilan besar berisi nomor dan nama loket serta dua kartu nomor selanjutnya (satu per loket; kartu kosong menampilkan `Tidak ada antrean`) di bagian tengah, dengan panel ringkas `Cara Mengambil Nomor` diposisikan paling bawah. Kolom kanan menampilkan poster/flier gambar sebagai elemen utama, dengan kartu `Pasien Non-MJKN` di ujung kiri dan kartu `Mobile JKN` di ujung kanan dalam satu baris di bawah poster. Slot poster disembunyikan bila tidak ada poster. Nomor tiga digit, kontras tinggi, terbaca dari sekitar 5 meter. Teks informasi hanya edukasi, bukan data pasien, penentu antrean, prioritas, atau integrasi MJKN.
@@ -211,3 +211,4 @@ v0.17 (2026-12-01): `Cara Mengambil Nomor` dipindahkan ke kolom kiri setelah kar
 v0.18 (2026-12-01): nomor dan kartu selanjutnya tetap di tengah kolom kiri, panel `Cara Mengambil Nomor` diposisikan paling bawah. Kartu `Pasien Non-MJKN` dan `Mobile JKN` ditempatkan di ujung kiri dan ujung kanan kolom kanan dalam satu baris.
 v0.19 (2026-12-01): cetak tiket antrean demo disetujui memakai tombol dan dialog cetak browser dengan CSS sempit pada printer biasa. Tiket hanya memuat nomor, tanggal/jam terbit, loket penerbit, dan teks edukasi; cetak ulang tersedia dari kartu nomor baru, riwayat admin, dan monitoring petugas untuk nomor milik loketnya. Cetak otomatis dan kiosk tetap di luar cakupan.
 v0.20 (2026-12-03): poster display dipulihkan otomatis dari file gambar terbaru di folder `display` bila path di pengaturan hilang atau tidak valid, sehingga poster bertahan setelah reset database. Hapus poster lewat admin menghapus semua file poster agar tidak dipulihkan kembali.
+v0.21 (2026-12-03): kartu nomor baru menampilkan peringatan lembut penyerahan tiket dan tombol `Sudah Diserahkan` sebagai bypass manual. Gate bersifat peringatan saja, tidak memblokir penerbitan/pemanggilan dan tidak menambah aturan atau penyimpanan baru.

@@ -76,6 +76,58 @@ class TerbitkanNomorTest extends TestCase
             ->assertSee('target="_blank"', false);
     }
 
+    public function test_kartu_nomor_baru_menampilkan_peringatan_penyerahan_soft_gate(): void
+    {
+        $this->actingAs($this->petugas());
+
+        Volt::test('loket')
+            ->call('terbitkan')
+            ->assertSee('Cetak atau serahkan nomor ini ke pasien sebelum memanggil nomor berikutnya.')
+            ->assertSee('Sudah Diserahkan')
+            ->assertDontSee('Sudah diserahkan ke pasien')
+            ->assertSeeHtml('wire:click="terbitkan" wire:loading.attr="disabled" wire:target="terbitkan"')
+            ->assertSeeHtml('wire:click="panggilBerikutnya" wire:loading.attr="disabled"');
+    }
+
+    public function test_petugas_dapat_menandai_nomor_baru_sudah_diserahkan(): void
+    {
+        $this->actingAs($this->petugas());
+
+        $komponen = Volt::test('loket')
+            ->call('terbitkan')
+            ->call('tandaiDiserahkan')
+            ->assertSee('Sudah diserahkan ke pasien')
+            ->assertDontSee('Cetak atau serahkan nomor ini ke pasien sebelum memanggil nomor berikutnya.')
+            ->assertSee('Cetak Tiket');
+
+        $this->assertTrue($komponen->get('nomorBaruDiserahkan'));
+    }
+
+    public function test_terbitkan_nomor_baru_mereset_status_penyerahan(): void
+    {
+        $this->actingAs($this->petugas());
+
+        $komponen = Volt::test('loket')
+            ->call('terbitkan')
+            ->call('tandaiDiserahkan')
+            ->call('terbitkan')
+            ->assertSee('Cetak atau serahkan nomor ini ke pasien sebelum memanggil nomor berikutnya.')
+            ->assertDontSee('Sudah diserahkan ke pasien');
+
+        $this->assertFalse($komponen->get('nomorBaruDiserahkan'));
+    }
+
+    public function test_peringatan_penyerahan_tidak_menghalangi_panggil_nomor_berikutnya(): void
+    {
+        $this->actingAs($this->petugas());
+
+        Volt::test('loket')
+            ->call('terbitkan')
+            ->call('panggilBerikutnya')
+            ->assertHasNoErrors()
+            ->assertSee('Memanggil nomor 001');
+    }
+
     public function test_penomoran_global_berurutan(): void
     {
         $this->actingAs($this->petugas());

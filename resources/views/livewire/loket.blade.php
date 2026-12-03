@@ -12,6 +12,8 @@ new #[Layout('layouts.app')] class extends Component
 {
     public ?Antrean $nomorBaru = null;
 
+    public bool $nomorBaruDiserahkan = false;
+
     public function with(): array
     {
         $loket = $this->loket();
@@ -30,6 +32,16 @@ new #[Layout('layouts.app')] class extends Component
     public function terbitkan(AntreanService $service): void
     {
         $this->nomorBaru = $service->terbitkanNomor($this->loket());
+        $this->nomorBaruDiserahkan = false;
+    }
+
+    public function tandaiDiserahkan(): void
+    {
+        if ($this->nomorBaru === null) {
+            return;
+        }
+
+        $this->nomorBaruDiserahkan = true;
     }
 
     public function panggilBerikutnya(AntreanService $service): void
@@ -186,14 +198,37 @@ new #[Layout('layouts.app')] class extends Component
                             <p class="text-5xl font-black leading-none">{{ $nomorBaru->nomorTampil() }}</p>
                             <p class="text-sm text-indigo-200 mt-2">Berikan nomor ini kepada pasien.</p>
                             <p class="text-sm text-indigo-200 mt-1">Diterbitkan di {{ $nomorBaru->penerbit?->nama ?? '—' }}</p>
-                            <a
-                                href="{{ route('antrean.tiket', $nomorBaru) }}"
-                                target="_blank"
-                                rel="noopener"
-                                class="mt-3 inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
-                            >
-                                Cetak Tiket
-                            </a>
+
+                            @if ($nomorBaruDiserahkan)
+                                <div class="mt-3 rounded-md bg-green-100 px-3 py-2 text-sm font-semibold text-green-800">
+                                    Sudah diserahkan ke pasien
+                                </div>
+                            @else
+                                <div class="mt-3 rounded-md bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-900">
+                                    Cetak atau serahkan nomor ini ke pasien sebelum memanggil nomor berikutnya.
+                                </div>
+                            @endif
+
+                            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                                <a
+                                    href="{{ route('antrean.tiket', $nomorBaru) }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+                                >
+                                    Cetak Tiket
+                                </a>
+
+                                @if (! $nomorBaruDiserahkan)
+                                    <button
+                                        type="button"
+                                        wire:click="tandaiDiserahkan"
+                                        class="inline-flex w-full items-center justify-center rounded-md bg-green-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-400"
+                                    >
+                                        Sudah Diserahkan
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                     @endif
 

@@ -17,6 +17,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 - Nomor berupa angka biasa (1, 2, 3, ...), direset setiap hari secara global. Nomor ditampilkan tiga digit (001, 002, ...).
 - Tidak ada data atau status poli, MJKN/non-MJKN, prioritas, atau integrasi SIMPUS. Panel display hanya memuat teks edukasi statis; semua keputusan layanan ditangani SIMPUS.
 - Cetak tiket demo memakai tombol dan dialog cetak browser dengan CSS sempit pada printer biasa; tidak ada cetak otomatis dan tidak ada kiosk. Nomor tetap ditampilkan di layar petugas loket.
+- Kartu nomor baru menampilkan peringatan lembut agar tiket dicetak atau diserahkan sebelum memanggil nomor berikutnya, dengan tombol `Sudah Diserahkan` sebagai bypass manual. Ini hanya peringatan untuk nomor baru yang sedang tampil: jangan memblokir Terbitkan/Panggil, jangan mengubah status antrean, dan jangan menambah penyimpanan/audit baru.
 - Suara panggilan memakai rekaman lokal di `/display`. Log panggilan dipakai agar setiap panggilan dan panggil ulang diumumkan.
 
 ## Stack
