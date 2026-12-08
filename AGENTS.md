@@ -14,16 +14,20 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Daftar Ulang Puskes
 - Blade + Livewire untuk tampilan dinamis
 - Laravel Breeze untuk login
 - Database: MySQL (kode harus tetap portabel ke SQLite untuk pengujian)
-- Layar display memperbarui diri lewat polling 2 sampai 3 detik (Reverb hanya bila diminta kemudian)
-- Berjalan di jaringan lokal, bukan internet publik
+- Layar display memperbarui diri lewat polling 2 sampai 3 detik (interval diatur lewat `ANTREAN_POLL_DETIK`)
+- Dapat di-hosting publik dengan HTTPS; halaman operator wajib login, `/display` sengaja publik
+- Registrasi mandiri dinonaktifkan; akun dibuat oleh admin/pengelola
+- MJKN tidak mengambil nomor; antarmuka hanya menerbitkan non-MJKN (sementara, lihat PRD)
 
 ## Perintah
 
 - Jalankan tes: `php artisan test`
 - Jalankan server lokal: `php artisan serve`
 - Reset database dengan data contoh: `php artisan migrate:fresh --seed`
+- Data awal produksi (poli + pengaturan, tanpa akun demo): `php artisan db:seed --class=DataAwalSeeder`
+- Buat akun admin produksi: `php artisan antrean:buat-admin`
 
-Jalankan tes sebelum menyatakan suatu langkah selesai.
+Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset (`npm run build`), gunakan `.env` produksi, dan jalankan `php artisan migrate --force`; jangan pernah menjalankan seed demo di produksi.
 
 ## Cara bekerja
 
@@ -56,7 +60,7 @@ Jangan lompat ke langkah berikutnya sebelum langkah yang sedang dikerjakan lulus
 - Menambah fitur di luar PRD bagian 6, atau mengerjakan hal di bagian 7
 - Mengubah aturan bisnis di PRD tanpa persetujuan pemilik proyek
 - Menghapus, melonggarkan, atau melewati tes agar lulus
-- Membuka aplikasi ke internet publik atau menambah ketergantungan pada layanan eksternal
+- Membuka halaman operator tanpa login/HTTPS, atau menambah ketergantungan pada layanan eksternal di luar hosting
 - Mengabaikan error: laporkan penyebabnya dan cara memperbaikinya
 
 ## Bila ragu

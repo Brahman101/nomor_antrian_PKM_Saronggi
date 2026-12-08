@@ -29,14 +29,13 @@ class LoketTest extends TestCase
 
         Volt::test('loket')
             ->set('poli_id', $poli->id)
-            ->set('jenis', 'mjkn')
             ->call('terbitkan')
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('antrean', [
             'poli_id' => $poli->id,
-            'jenis' => 'mjkn',
-            'kode' => 'UJ-001',
+            'jenis' => 'non_mjkn',
+            'kode' => 'UN-001',
             'status' => 'menunggu',
         ]);
     }
@@ -52,16 +51,15 @@ class LoketTest extends TestCase
             ->assertDontSee('Poli Nonaktif');
     }
 
-    public function test_jenis_tidak_valid_ditolak(): void
+    public function test_loket_tidak_menawarkan_pilihan_jenis(): void
     {
-        $poli = Poli::factory()->create(['aktif' => true]);
+        Poli::factory()->create(['aktif' => true]);
         $this->actingAs(User::factory()->create());
 
         Volt::test('loket')
-            ->set('poli_id', $poli->id)
-            ->set('jenis', 'aneh')
-            ->call('terbitkan')
-            ->assertHasErrors(['jenis']);
+            ->assertDontSee('Jenis Pasien')
+            ->assertDontSee('Non-MJKN')
+            ->assertDontSee('MJKN');
     }
 
     public function test_kembalikan_antrean_dilewati_menjadi_menunggu(): void

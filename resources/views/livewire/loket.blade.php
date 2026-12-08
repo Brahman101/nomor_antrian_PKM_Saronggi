@@ -12,8 +12,6 @@ new #[Layout('layouts.app')] class extends Component
 {
     public ?int $poli_id = null;
 
-    public string $jenis = 'mjkn';
-
     public ?int $nomorTerakhirId = null;
 
     public function mount(): void
@@ -23,13 +21,16 @@ new #[Layout('layouts.app')] class extends Component
 
     public function with(): array
     {
+        $service = app(AntreanService::class);
+        $riwayat = Antrean::query()
+            ->with('poli')
+            ->whereDate('tanggal', now()->toDateString())
+            ->orderByDesc('id')
+            ->get();
+
         return [
             'daftarPoli' => $this->poliAktif()->get(),
-            'riwayat' => Antrean::query()
-                ->with('poli')
-                ->whereDate('tanggal', now()->toDateString())
-                ->orderByDesc('id')
-                ->get(),
+            'riwayat' => $riwayat,
             'dilewati' => Antrean::query()
                 ->with('poli')
                 ->whereDate('tanggal', now()->toDateString())
@@ -39,6 +40,11 @@ new #[Layout('layouts.app')] class extends Component
             'nomorTerakhir' => $this->nomorTerakhirId
                 ? Antrean::with('poli')->find($this->nomorTerakhirId)
                 : null,
+            'berikutnya' => $service->berikutnyaPerPoli()
+                ->keyBy(fn (array $item) => $item['poli']->id),
+            'peringatan' => $riwayat
+                ->filter(fn (Antrean $antrean) => $antrean->status === StatusAntrean::Menunggu)
+                ->mapWithKeys(fn (Antrean $antrean) => [$antrean->id => $service->melanggarPrioritas($antrean)]),
         ];
     }
 
@@ -46,12 +52,11 @@ new #[Layout('layouts.app')] class extends Component
     {
         $data = $this->validate([
             'poli_id' => ['required', 'exists:poli,id'],
-            'jenis' => ['required', 'in:mjkn,non_mjkn'],
         ]);
 
         $poli = Poli::findOrFail($data['poli_id']);
 
-        $antrean = $service->terbitkanNomor($poli, JenisAntrean::from($data['jenis']));
+        $antrean = $service->terbitkanNomor($poli, JenisAntrean::NonMjkn);
 
         $this->nomorTerakhirId = $antrean->id;
     }
@@ -59,6 +64,21 @@ new #[Layout('layouts.app')] class extends Component
     public function panggil(int $id, AntreanService $service): void
     {
         $service->panggil(Antrean::findOrFail($id));
+    }
+
+    public function panggilBerikutnya(int $poliId, AntreanService $service): void
+    {
+        $poli = $this->poliAktif()->findOrFail($poliId);
+        $antrean = $service->nomorBerikutnya($poli);
+
+        if (! $antrean) {
+            session()->flash('galat', "Tidak ada antrean menunggu di {$poli->nama}.");
+
+            return;
+        }
+
+        $service->panggil($antrean);
+        session()->flash('sukses', "Memanggil {$antrean->kode} — {$poli->nama}.");
     }
 
     public function panggilUlang(int $id, AntreanService $service): void
@@ -98,6 +118,10 @@ new #[Layout('layouts.app')] class extends Component
             <div class="bg-green-100 text-green-800 p-4 rounded-lg">{{ session('sukses') }}</div>
         @endif
 
+        @if (session('galat'))
+            <div class="bg-red-100 text-red-800 p-4 rounded-lg">{{ session('galat') }}</div>
+        @endif
+
         <div class="grid gap-6 md:grid-cols-2">
             {{-- Kolom terbitkan nomor --}}
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -121,29 +145,6 @@ new #[Layout('layouts.app')] class extends Component
                                 <x-input-error :messages="$errors->get('poli_id')" class="mt-2" />
                             </div>
 
-                            <div>
-                                <x-input-label value="Jenis Pasien" />
-                                <div class="mt-2 grid grid-cols-2 gap-3">
-                                    <button type="button" wire:click="$set('jenis', 'mjkn')"
-                                        @class([
-                                            'rounded-lg border-2 p-4 text-center font-semibold transition',
-                                            'border-indigo-600 bg-indigo-50 text-indigo-700' => $jenis === 'mjkn',
-                                            'border-gray-200 text-gray-600 hover:border-gray-300' => $jenis !== 'mjkn',
-                                        ])>
-                                        MJKN
-                                    </button>
-                                    <button type="button" wire:click="$set('jenis', 'non_mjkn')"
-                                        @class([
-                                            'rounded-lg border-2 p-4 text-center font-semibold transition',
-                                            'border-indigo-600 bg-indigo-50 text-indigo-700' => $jenis === 'non_mjkn',
-                                            'border-gray-200 text-gray-600 hover:border-gray-300' => $jenis !== 'non_mjkn',
-                                        ])>
-                                        Non-MJKN
-                                    </button>
-                                </div>
-                                <x-input-error :messages="$errors->get('jenis')" class="mt-2" />
-                            </div>
-
                             <x-primary-button type="submit" class="w-full justify-center py-4 text-lg">
                                 Terbitkan Nomor
                             </x-primary-button>
@@ -156,7 +157,6 @@ new #[Layout('layouts.app')] class extends Component
                             <div class="text-6xl font-black my-2">{{ $nomorTerakhir->kode }}</div>
                             <div class="text-gray-300">
                                 {{ $nomorTerakhir->poli->nama }}
-                                &middot; {{ $nomorTerakhir->jenis === JenisAntrean::MJKN ? 'MJKN' : 'Non-MJKN' }}
                             </div>
                             <div class="text-xs text-gray-500 mt-2">
                                 Diambil {{ $nomorTerakhir->waktu_diambil?->format('H:i') }}
@@ -177,7 +177,6 @@ new #[Layout('layouts.app')] class extends Component
                                 <tr class="border-b border-gray-200 text-gray-500">
                                     <th class="py-2 pr-4">Nomor</th>
                                     <th class="py-2 pr-4">Poli</th>
-                                    <th class="py-2 pr-4">Jenis</th>
                                     <th class="py-2">Aksi</th>
                                 </tr>
                             </thead>
@@ -186,9 +185,6 @@ new #[Layout('layouts.app')] class extends Component
                                     <tr class="border-b border-gray-100">
                                         <td class="py-2 pr-4 font-medium text-gray-900">{{ $antrean->kode }}</td>
                                         <td class="py-2 pr-4 text-gray-700">{{ $antrean->poli->nama }}</td>
-                                        <td class="py-2 pr-4 text-gray-700">
-                                            {{ $antrean->jenis === JenisAntrean::MJKN ? 'MJKN' : 'Non-MJKN' }}
-                                        </td>
                                         <td class="py-2">
                                             <button wire:click="kembalikan({{ $antrean->id }})"
                                                 class="text-indigo-600 hover:underline">Kembalikan</button>
@@ -196,7 +192,7 @@ new #[Layout('layouts.app')] class extends Component
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="py-4 text-center text-gray-500">
+                                        <td colspan="3" class="py-4 text-center text-gray-500">
                                             Tidak ada nomor dilewati.
                                         </td>
                                     </tr>
@@ -204,6 +200,38 @@ new #[Layout('layouts.app')] class extends Component
                             </tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Panggil berikutnya per poli --}}
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Panggil Berikutnya per Poli</h3>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($daftarPoli as $poli)
+                        @php($antrean = $berikutnya[$poli->id]['antrean'] ?? null)
+                        <div class="rounded-lg border border-gray-200 p-4 flex flex-col gap-3">
+                            <div class="text-sm font-semibold uppercase tracking-wide text-gray-500">
+                                {{ $poli->nama }}
+                            </div>
+
+                            @if ($antrean)
+                                <div class="text-3xl font-black text-gray-900">{{ $antrean->kode }}</div>
+                                <button wire:click="panggilBerikutnya({{ $poli->id }})"
+                                    class="w-full rounded-md bg-indigo-600 px-4 py-3 text-white font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                    Panggil
+                                </button>
+                            @else
+                                <div class="text-3xl font-black text-gray-300">&mdash;</div>
+                                <div class="text-sm text-gray-500">Tidak ada antrean menunggu.</div>
+                                <button disabled
+                                    class="w-full rounded-md bg-gray-200 px-4 py-3 text-gray-400 font-semibold cursor-not-allowed">
+                                    Panggil
+                                </button>
+                            @endif
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -218,7 +246,6 @@ new #[Layout('layouts.app')] class extends Component
                             <tr class="border-b border-gray-200 text-gray-500">
                                 <th class="py-2 pr-4">Nomor</th>
                                 <th class="py-2 pr-4">Poli</th>
-                                <th class="py-2 pr-4">Jenis</th>
                                 <th class="py-2 pr-4">Status</th>
                                 <th class="py-2 pr-4">Panggil</th>
                                 <th class="py-2 pr-4">Diambil</th>
@@ -230,9 +257,6 @@ new #[Layout('layouts.app')] class extends Component
                                 <tr class="border-b border-gray-100">
                                     <td class="py-2 pr-4 font-medium text-gray-900">{{ $antrean->kode }}</td>
                                     <td class="py-2 pr-4 text-gray-700">{{ $antrean->poli->nama }}</td>
-                                    <td class="py-2 pr-4 text-gray-700">
-                                        {{ $antrean->jenis === JenisAntrean::MJKN ? 'MJKN' : 'Non-MJKN' }}
-                                    </td>
                                     <td class="py-2 pr-4">
                                         <span @class([
                                             'px-2 py-1 rounded text-xs',
@@ -248,6 +272,9 @@ new #[Layout('layouts.app')] class extends Component
                                         <div class="flex flex-wrap gap-2">
                                             @if ($antrean->status === StatusAntrean::Menunggu)
                                                 <button wire:click="panggil({{ $antrean->id }})"
+                                                    @if ($peringatan[$antrean->id] ?? false)
+                                                        wire:confirm="Nomor berikutnya untuk {{ $antrean->poli->nama }} adalah {{ $berikutnya[$antrean->poli_id]['antrean']?->kode }}. Tetap panggil {{ $antrean->kode }} lebih dulu?"
+                                                    @endif
                                                     class="text-blue-600 hover:underline">Panggil</button>
                                             @endif
                                             @if (in_array($antrean->status, [StatusAntrean::Menunggu, StatusAntrean::Dipanggil], true))
@@ -267,7 +294,7 @@ new #[Layout('layouts.app')] class extends Component
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="py-4 text-center text-gray-500">Belum ada nomor terbit hari ini.</td>
+                                    <td colspan="6" class="py-4 text-center text-gray-500">Belum ada nomor terbit hari ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>

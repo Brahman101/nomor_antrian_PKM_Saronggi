@@ -30,4 +30,16 @@ return [
 
     'batas_panggil_ulang' => 2,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Interval Polling Display (detik)
+    |--------------------------------------------------------------------------
+    |
+    | Seberapa sering layar display meminta data terbaru. Nilai 2 sampai 3
+    | detik sesuai PRD; naikkan bila hosting membatasi beban permintaan.
+    |
+    */
+
+    'poll_detik' => (int) env('ANTREAN_POLL_DETIK', 3),
+
 ];
