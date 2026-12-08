@@ -1,6 +1,6 @@
 # PRD: Sistem Antrean Loket Puskesmas Saronggi
 
-Status: Draf v0.21 (3 Desember 2026)
+Status: Draf v0.22 (7 Desember 2026)
 Pemilik: Brahman
 Sifat sistem: Sementara (jembatan) sampai puskesmas memakai sistem terpusat yang juga menangani antrean loket.
 
@@ -30,7 +30,7 @@ Tujuan:
 - Tidak menyimpan identitas pasien. Sistem hanya mengenal nomor, loket, dan waktu.
 - Satu antrean global untuk Loket Pendaftaran. Loket tujuan ditetapkan saat nomor dipanggil.
 - Nomor polos tanpa prefiks, contoh 1, 2, 3. Penomoran bersifat global dan direset setiap hari. Nomor ditampilkan tiga digit (001, 002, ...).
-- Dapat di-hosting publik dengan HTTPS; halaman operator wajib login, sedangkan layar display sengaja publik.
+- Berjalan di server lokal puskesmas (LAN) pada satu laptop Windows khusus sebagai server + display. Halaman operator wajib login; layar display sengaja dapat dibuka tanpa login di dalam jaringan yang sama. Akses cukup dalam jaringan Wi-Fi puskesmas (tanpa hosting publik/internet publik).
 - Mudah dipindahkan. Riwayat antrean dapat diekspor ke CSV.
 - Aturan penomoran dan pemilihan nomor berikutnya berada di satu tempat agar mudah diubah.
 - Suara panggilan memakai rekaman lokal yang disajikan sebagai aset statis. Tidak ada ketergantungan pada layanan TTS eksternal.
@@ -142,11 +142,12 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 
 ## 9. Persyaratan non-fungsional
 
-- Dapat di-hosting publik dengan HTTPS; perangkat lain membuka lewat browser. Aplikasi dan database berada di penyedia hosting; operasional bergantung pada koneksi internet puskesmas.
-- Data tersimpan permanen; ketersediaan bergantung pada penyedia hosting (backup dan pemulihan menjadi tanggung jawab penyedia dan pengelola).
+- Berjalan di jaringan lokal puskesmas (LAN) pada satu laptop Windows khusus sebagai server + display. Perangkat petugas loket membuka aplikasi lewat browser ke alamat IP laptop server dalam Wi-Fi yang sama. Akses cukup dalam jaringan puskesmas; tidak bergantung pada hosting publik atau internet publik.
+- Data tersimpan permanen di database lokal laptop server; ketersediaan bergantung pada daya, perangkat, dan jaringan lokal. Backup database dan folder poster (`storage/app/public/display`) serta pemulihan menjadi tanggung jawab pengelola.
+- Laptop server+display harus selalu menyala selama jam layanan: daya stabil (disarankan UPS), sleep/hibernate dimatikan, dan pembaruan/restart Windows diatur di luar jam layanan.
 - Layar display memperbarui diri tanpa interaksi (polling 2 sampai 3 detik pada versi awal; interval dapat diatur).
 - Antarmuka berbahasa Indonesia, sederhana, tombol besar, mudah dipakai petugas yang sibuk.
-- Halaman operator tidak boleh dapat diakses tanpa login dan wajib melalui HTTPS. Registrasi mandiri dinonaktifkan; akun dibuat oleh pengelola.
+- Halaman operator tidak boleh dapat diakses tanpa login. Registrasi mandiri dinonaktifkan; akun dibuat oleh pengelola. Mode HTTP-LAN disetujui untuk operasional internal (tanpa sertifikat HTTPS lokal), sehingga `SESSION_SECURE_COOKIE=false`; Wi-Fi harus terlindungi dan akun memakai kata sandi kuat.
 - Cetak tiket demo memakai dialog cetak browser dan CSS sempit pada printer biasa; tidak ada cetak otomatis dan tidak ada kiosk. Nomor tetap ditampilkan di layar petugas loket dan dapat diberitahukan kepada pasien tanpa tiket.
 - Zona waktu Asia/Jakarta; reset harian berdasarkan tanggal lokal.
 - Suara memakai file rekaman lokal yang disajikan sebagai aset statis; tidak bergantung pada layanan TTS eksternal.
@@ -157,12 +158,14 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 ## 10. Pertanyaan terbuka
 
 1. Apakah satu akun petugas loket cukup untuk seluruh jam operasional?
-2. Penyedia hosting, kepemilikan akun/domain, dan sumber anggaran biaya berulang?
-3. Apakah internet puskesmas stabil dan apakah ada koneksi cadangan?
-4. Apakah admin memerlukan UI manajemen akun, atau command sudah cukup?
-5. Apakah cetak tiket demo akan diganti printer thermal atau kiosk mandiri di masa depan? Untuk sekarang cetak tiket memakai printer biasa lewat browser; kiosk tetap tidak termasuk.
-6. Berapa lama log panggilan disimpan, dan apakah perlu pemangkasan otomatis?
-7. Apakah batas backlog suara (default 10 menit atau 20 panggilan) sudah sesuai?
+2. Apakah IP laptop server akan dibuat tetap (DHCP reservation/static) dan siapa yang mencatat alamatnya?
+3. Bagaimana prosedur backup rutin database dan folder poster (`storage/app/public/display`), serta uji pemulihannya?
+4. Apakah tersedia UPS/daya cadangan dan prosedur aman saat listrik padam/mati mendadak?
+5. Bagaimana kebijakan pembaruan Windows, sleep/hibernate, dan auto-restart agar tidak mengganggu jam layanan?
+6. Apakah admin memerlukan UI manajemen akun, atau command sudah cukup?
+7. Apakah cetak tiket demo akan diganti printer thermal atau kiosk mandiri di masa depan? Untuk sekarang cetak tiket memakai printer biasa lewat browser; kiosk tetap tidak termasuk.
+8. Berapa lama log panggilan disimpan, dan apakah perlu pemangkasan otomatis?
+9. Apakah batas backlog suara (default 10 menit atau 20 panggilan) sudah sesuai?
 
 ## 11. Kriteria selesai (skenario uji)
 
@@ -178,9 +181,9 @@ Penerbitan nomor harus aman dari nomor ganda saat dua petugas bekerja bersamaan.
 - Nomor dilewati dikembalikan petugas loket: status menjadi menunggu, `loket_id` kosong, nomor tetap dimiliki loket penerbit, dan dipanggil kembali sesuai nomor urutnya.
 - Dua panggilan cepat berturut-turut: display memutar keduanya secara berurutan.
 - Layar display berubah dalam beberapa detik setelah pemanggilan.
-- Laptop display dimatikan/dinyalakan kembali atau internet terputus: display pulih otomatis setelah koneksi kembali; panggilan lama tidak diputar ulang dan panggilan baru dalam batas backlog tetap diumumkan.
+- Laptop display/server dimatikan/dinyalakan kembali atau koneksi LAN terputus: display pulih otomatis setelah koneksi kembali; panggilan lama tidak diputar ulang dan panggilan baru dalam batas backlog tetap diumumkan.
 - File suara hilang atau rusak: display tetap berjalan dan error tercatat.
-- Halaman operator tanpa login dialihkan ke login; `/display` dapat dibuka tanpa login; `/register` mengembalikan 404.
+- Halaman operator tanpa login dialihkan ke login; `/display` dapat dibuka tanpa login di jaringan lokal; `/register` mengembalikan 404.
 - Ekspor CSV menghasilkan riwayat yang benar, termasuk loket pemanggil dan nomor.
 - Setelah nomor diterbitkan, tombol Cetak Tiket membuka tiket berisi nomor, tanggal/jam terbit, nama loket penerbit, dan teks menunggu panggilan; tiket tidak memuat data pasien/poli/MJKN/prioritas.
 - Petugas hanya dapat membuka tiket yang diterbitkan loketnya; admin dapat membuka tiket dari riwayat; tamu dialihkan ke login.
@@ -212,3 +215,4 @@ v0.18 (2026-12-01): nomor dan kartu selanjutnya tetap di tengah kolom kiri, pane
 v0.19 (2026-12-01): cetak tiket antrean demo disetujui memakai tombol dan dialog cetak browser dengan CSS sempit pada printer biasa. Tiket hanya memuat nomor, tanggal/jam terbit, loket penerbit, dan teks edukasi; cetak ulang tersedia dari kartu nomor baru, riwayat admin, dan monitoring petugas untuk nomor milik loketnya. Cetak otomatis dan kiosk tetap di luar cakupan.
 v0.20 (2026-12-03): poster display dipulihkan otomatis dari file gambar terbaru di folder `display` bila path di pengaturan hilang atau tidak valid, sehingga poster bertahan setelah reset database. Hapus poster lewat admin menghapus semua file poster agar tidak dipulihkan kembali.
 v0.21 (2026-12-03): kartu nomor baru menampilkan peringatan lembut penyerahan tiket dan tombol `Sudah Diserahkan` sebagai bypass manual. Gate bersifat peringatan saja, tidak memblokir penerbitan/pemanggilan dan tidak menambah aturan atau penyimpanan baru.
+v0.22 (2026-12-07): deployment operasional disepakati pindah ke server lokal puskesmas (LAN) pada satu laptop Windows khusus sebagai server + display, tanpa hosting publik/internet publik. Akses cukup dari Wi-Fi yang sama; halaman operator tetap login, `/display` publik di jaringan lokal. Mode HTTP-LAN disetujui (`SESSION_SECURE_COOKIE=false`) dengan Wi-Fi terlindungi dan kata sandi kuat. Pertanyaan terbuka diperbarui ke IP tetap, backup/pemulihan, UPS/daya, dan kebijakan update/sleep Windows.

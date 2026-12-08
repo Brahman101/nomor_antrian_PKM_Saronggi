@@ -27,7 +27,8 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 - Laravel Breeze untuk login
 - Database: MySQL (kode harus tetap portabel ke SQLite untuk pengujian)
 - Layar display memperbarui diri lewat polling 2 sampai 3 detik (interval diatur lewat `ANTREAN_POLL_DETIK`)
-- Dapat di-hosting publik dengan HTTPS; halaman operator wajib login, `/display` sengaja publik
+- Deployment operasional: server lokal puskesmas (LAN) pada satu laptop Windows khusus sebagai server + display; akses lewat Wi-Fi yang sama, tanpa hosting publik/internet publik. Halaman operator wajib login; `/display` sengaja dapat dibuka tanpa login di jaringan lokal.
+- Mode HTTP-LAN disetujui (`SESSION_SECURE_COOKIE=false`); Wi-Fi harus terlindungi dan akun memakai kata sandi kuat.
 - Registrasi mandiri dinonaktifkan; akun dibuat oleh pengelola lewat command
 - Suara memakai file rekaman lokal di `public/suara/`; tidak ada layanan TTS eksternal
 
@@ -42,7 +43,7 @@ Panduan kerja untuk AI coding agent di proyek Sistem Antrean Loket Puskesmas Sar
 - Build aset: `npm run build`
 - Checklist deploy: `DEPLOY.md`
 
-Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy, build aset, gunakan `.env` produksi, dan jalankan `php artisan migrate --force`; jangan pernah menjalankan seed demo di produksi.
+Jalankan tes sebelum menyatakan suatu langkah selesai. Untuk deploy LAN, ikuti `DEPLOY.md`: siapkan `.env` HTTP-LAN, jalankan `migrate --force`, `storage:link`, `db:seed --class=DataAwalSeeder` saja, buat akun lewat command, lalu jalankan server agar dapat diakses perangkat LAN. Jangan pernah menjalankan seed demo di produksi/operasional.
 
 ## Cara bekerja
 
@@ -88,7 +89,7 @@ Jangan lompat ke langkah berikutnya sebelum langkah yang sedang dikerjakan lulus
 - Menambah layanan TTS eksternal/cloud atau paket suara baru tanpa persetujuan pemilik proyek
 - Mengubah aturan bisnis di PRD tanpa persetujuan pemilik proyek
 - Menghapus, melonggarkan, atau melewati tes agar lulus
-- Membuka halaman operator tanpa login/HTTPS, atau menambah ketergantungan pada layanan eksternal di luar hosting
+- Membuka halaman operator tanpa login, atau menambah ketergantungan pada layanan eksternal/internet publik untuk operasional inti
 - Mengabaikan error: laporkan penyebabnya dan cara memperbaikinya
 
 ## Bila ragu
